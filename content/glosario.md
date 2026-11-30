@@ -49,6 +49,9 @@ la interfaz y la versión en inglés del contenido usen siempre la misma palabra
 | ruta                    | path                 |                                                                            |
 | archivo                 | file                 |                                                                            |
 | cuota                   | quota                |                                                                            |
+| aviso (de la cuota)     | soft limit           | La columna `quota` de `quota -s`.                                          |
+| límite (de la cuota)    | hard limit           | La columna `limit` de `quota -s`.                                          |
+| plazo de gracia         | grace period         | Tiempo para volver a bajar del aviso; columna `grace`.                     |
 | permisos                | permissions          | Los de `ls -l`. En el curso solo se leen: no se enseña `chmod`.            |
 | subir / descargar       | upload / download    | Desde el punto de vista del computador del usuario.                        |
 | contraseña              | password             |                                                                            |

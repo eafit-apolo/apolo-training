@@ -99,13 +99,13 @@ las versiones:
 
 ### Apolo III
 
-| Ruta                 | Qué es                                                        | Tamaño                            | Permisos                                                  | Usuario nuevo                                       |
-| -------------------- | ------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------- | --------------------------------------------------- |
-| `/home/<usuario>`    | En el nodo maestro (XFS), exportado por NFS                   | 37 TB                             | Del usuario                                               | **Sí**, con cuota de 150 / 200 GB                   |
-| `/scratch/<usuario>` | Volumen propio (XFS)                                          | 9.1 TB (5 % usado)                | `/scratch` es 1777 (sticky); cada carpeta es `drwx------` | **Sí**, puede escribir; falta saber si se crea sola |
-| `/share`             | Software compartido (`apps`, `bin`, `lib`…)                   | 4.3 TB, compartidos con `/vol001` | `root 755`                                                | Solo lectura (usar programas)                       |
-| `/vol001`            | El mismo volumen que `/share`; instaladores de administración | ídem                              | `root 755`                                                | No es para usuarios                                 |
-| `/projects`          | Disco local del nodo maestro                                  | 700 GB (75 % usado)               | `root root 770` + sticky                                  | **No**; ni siquiera puede listarlo                  |
+| Ruta                 | Qué es                                                        | Tamaño                            | Permisos                                                  | Usuario nuevo                                     |
+| -------------------- | ------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| `/home/<usuario>`    | En el nodo maestro (XFS), exportado por NFS                   | 37 TB                             | Del usuario                                               | **Sí**, con cuota de 150 / 200 GB                 |
+| `/scratch/<usuario>` | Volumen propio (XFS)                                          | 9.1 TB (5 % usado)                | `/scratch` es 1777 (sticky); cada carpeta es `drwx------` | Cuota de 250 / 300 GB; la carpeta no se crea sola |
+| `/share`             | Software compartido (`apps`, `bin`, `lib`…)                   | 4.3 TB, compartidos con `/vol001` | `root 755`                                                | Solo lectura (usar programas)                     |
+| `/vol001`            | El mismo volumen que `/share`; instaladores de administración | ídem                              | `root 755`                                                | No es para usuarios                               |
+| `/projects`          | Disco local del nodo maestro                                  | 700 GB (75 % usado)               | `root root 770` + sticky                                  | **No**; ni siquiera puede listarlo                |
 
 ## Cuotas del home
 
@@ -165,7 +165,6 @@ las versiones:
 
 | Falta                                                      | Afecta   |
 | ---------------------------------------------------------- | -------- |
-| Si `/scratch/<usuario>` se crea solo en Apolo III          | Módulo 3 |
 | Qué límite real recibe un trabajo sin `--time` en Apolo II | Módulo 5 |
 
 ## Aprobación
