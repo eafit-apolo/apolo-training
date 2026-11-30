@@ -155,12 +155,12 @@ plataforma.
 | `m03/archivos` | video (3 min), resumen con pestañas, práctica en la VM, quiz (2) |
 
 - **Video:** dónde está el home en cada clúster y cuánto cabe, `du -sh`,
-  `quota -s`, `scp` para archivos sueltos, `rsync -av` para carpetas grandes
-  (no se enseña `--delete`) y FileZilla para quien prefiera arrastrar archivos
-  (protocolo SFTP, puerto 22, con la VPN encendida). Se elige FileZilla porque
-  es el que existe para Windows, macOS y Linux; en Windows se baja de la página
-  oficial y se rechazan las ofertas de otros programas si el instalador las
-  muestra.
+  `quota -s` (`quota -gs` en Apolo II, donde la cuota es del grupo), `scp` para
+  archivos sueltos, `rsync -av` para carpetas grandes (no se enseña `--delete`)
+  y FileZilla para quien prefiera arrastrar archivos (protocolo SFTP, puerto 22,
+  con la VPN encendida). Se elige FileZilla porque es el que existe para
+  Windows, macOS y Linux; en Windows se baja de la página oficial y se rechazan
+  las ofertas de otros programas si el instalador las muestra.
 - **Pestañas del resumen:** Apolo II, home por NFS con cuota por grupo
   (habitual: aviso a los 180 GB y límite en 200 GB); Apolo III, home en el nodo
   maestro con cuota por usuario (aviso a los 150 GB, límite en 200 GB y 7 días
@@ -331,7 +331,6 @@ M-09. El otro lo revisa antes de grabar.
 | Pendiente                                                                               | Afecta           | Lo resuelve |
 | --------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | Instalar `apolo-training` en la 116 y en Apolo II y Apolo III, visible sin `module use` | módulos 2, 3 y 7 | V-06, V-07  |
-| Scratch y áreas compartidas de cada clúster                                             | módulo 3         | A-04        |
 | Nombre del módulo de Python con numpy                                                   | módulos 4 a 7    | I-07        |
 | Enlace a la guía de OnDemand en apolo-docs                                              | módulo 7         | C-09        |
 | Enlace vigente a la guía de la VPN en el correo de bienvenida                           | módulo 1         | A-17        |
@@ -394,17 +393,17 @@ conectarse. Decisión de Juan, hablada con la coordinación.
 
 - [x] Revisado por Juan.
 - [x] Revisado por Byron (cambios pedidos el 8-oct, aplicados en esta versión).
-- [ ] Aprobado otra vez por la coordinación: la versión anterior duraba 255 min;
+- [x] Aprobado otra vez por la coordinación: la versión anterior duraba 255 min;
       esta dura 86.
 
 Cambio del 15-oct (OnDemand sale del curso, 82 min):
 
 - [x] Revisado por Juan.
-- [ ] Revisado por Byron.
-- [ ] Informado a la coordinación (la instalación en los clústeres ya está
+- [x] Revisado por Byron.
+- [x] Informado a la coordinación (la instalación en los clústeres ya está
       aprobada).
 
 Cambio del 12-nov (sale la VPN, entra conda, 90 min):
 
-- [ ] Revisado por Juan.
-- [ ] Revisado por Byron.
+- [x] Revisado por Juan.
+- [x] Revisado por Byron.
