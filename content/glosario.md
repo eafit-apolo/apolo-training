@@ -33,6 +33,9 @@ la interfaz y la versión en inglés del contenido usen siempre la misma palabra
 | memoria               | memory              |                                                                             |
 | reservar (recursos)   | request (resources) | Lo que se pide con `#SBATCH`.                                               |
 | eficiencia            | efficiency          | Lo que muestra `apolo-training eficiencia`.                                 |
+| tarea (de Slurm)      | task                | Cada copia que arranca `srun`; se pide con `--ntasks`. No es un trabajo.    |
+| proceso               | process             | Un programa en ejecución; `pi.py paralelo` reparte el cálculo en varios.    |
+| hilo                  | thread              | Varios hilos de un proceso comparten su memoria (OpenMP).                   |
 | límite de tiempo      | time limit          | `--time`.                                                                   |
 | sesión interactiva    | interactive session |                                                                             |
 

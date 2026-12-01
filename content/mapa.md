@@ -235,15 +235,14 @@ plataforma.
 - **Video:** núcleos reservados frente a núcleos usados, `--cpus-per-task`
   frente a `--ntasks`, `apolo-training eficiencia JOBID` y por qué reservar de
   más perjudica a los demás. Aviso de la P-05 para Apolo III.
-- **Laboratorio `nucleos`:** el mismo cálculo con 1 y con varios núcleos; el
-  usuario compara tiempo y eficiencia (30 a 60 s con los 4 núcleos de la VM,
-  V-03).
-- **Laboratorio `paralelo`:** un trabajo que reserva núcleos que no usa, y su
-  corrección.
+- **Laboratorio `nucleos`:** el mismo cálculo de un proceso
+  (`pi.py paralelo 3800000000 1`) con 1 y con 4 núcleos: tarda lo mismo (unos
+  45 s en la VM, V-03) y la eficiencia baja al 25 %.
+- **Laboratorio `paralelo`:** la corrección del trabajo de 4 núcleos que solo
+  usaba uno: 4 procesos (`pi.py paralelo 3800000000 4`), unos 13 s y más del
+  90 %.
 - Cada uno cierra con `apolo-training verificar nucleos` y
   `apolo-training verificar paralelo`.
-- Las dos descripciones se confirman con el código de los laboratorios
-  (`pi.py`, `curso.sh`) cuando entre a `labs/`.
 - **Quiz (2):** qué mide la eficiencia; qué hacer si sale baja.
 
 ### 7 · VS Code y graduación · 9 min
