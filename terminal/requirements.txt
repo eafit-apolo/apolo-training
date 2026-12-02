@@ -8,6 +8,10 @@ pydantic-settings==2.15.0
 httpx==0.28.1
 # Cliente SSH asíncrono hacia la VM de práctica.
 asyncssh==2.24.1
+# Fijada por asyncssh: desde la 51, cryptography avisa al importarlo que DSA
+# está obsoleto y, con filterwarnings = error, las pruebas no arrancan.
+# Subirla cuando una versión nueva de asyncssh deje de usar DSA así.
+cryptography==50.0.2
 # Grupos de tareas que respetan la cancelación de Starlette (sesion.primera).
 # La misma versión que trae Starlette.
 anyio==4.16.0
