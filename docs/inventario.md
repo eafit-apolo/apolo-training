@@ -74,9 +74,9 @@ las versiones:
   2023 a 2025, `gnu12/12.2.0`, `ansys`, `gromacs` y `code-server`.
 - **Apolo III esconde parte del árbol:** `module spider` muestra módulos que
   `module avail` no lista (por ejemplo `alphafold3`, `advisor` y los
-  componentes de Intel). Para verlos hay que hacer antes
-  `module use /opt/ohpc/pub/moduledeps/<paquete>`, como indica el mensaje de
-  bienvenida.
+  componentes de Intel). Aparecen al cargar el módulo del que dependen, sin
+  `module use`: `alphafold3` con `apptainer/1.4.0`, y `vtune` con `intel` o
+  con `gnu14` + `impi` (comprobado con `module spider` el 2-dic, C-06).
 
 | Archivo                                                           | Contenido                    |
 | ----------------------------------------------------------------- | ---------------------------- |
@@ -150,8 +150,9 @@ las versiones:
   `quota -s` muestra cosas distintas en cada clúster.
 - **Módulo 3:** el scratch solo se enseña en Apolo III; en Apolo II hay que
   pedirlo.
-- **Módulo 4:** en Apolo III hay que explicar `module use` antes de
-  `module spider`, porque parte del software no aparece en `module avail`.
+- **Módulo 4:** parte del software no aparece en `module avail` hasta cargar
+  el módulo del que depende. El curso no enseña `module spider` ni
+  `module use`: lo dice en una frase y manda a soporte (C-06).
 - **Módulo 4:** el toolchain por defecto es distinto (`gnu15` en Apolo II,
   `gnu14` en Apolo III), pero `module load py3-numpy` funciona igual en los dos
   y `gnu14` existe en ambos. Los ejemplos del curso no nombran el compilador.
