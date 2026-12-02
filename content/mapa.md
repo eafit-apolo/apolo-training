@@ -190,18 +190,20 @@ plataforma.
 | `m04/modulos` | video (3 min), resumen con pestañas, laboratorio `modulos`, quiz (2) |
 
 - **Video:** qué es un módulo y por qué no se instala con `dnf`;
-  `module avail`, `module spider` (busca en todo el árbol y dice qué cargar
-  antes), `module load`, `module list` y `module purge`.
-- **Pestañas del resumen:** en Apolo III primero va
-  `module use /opt/ohpc/pub/moduledeps/…`. Toolchain: gcc 15.2 en Apolo II,
-  gcc 14.2 en Apolo III (A-04). En la VM todos tienen `gnu14` (I-06): la
-  pestaña Apolo II aclara que en su clúster verá `gnu15`.
+  `module avail`, `module load`, `module list` y `module purge`. Sin
+  `module spider`: el curso es de uso básico y `module load` ya carga lo que
+  cada módulo necesita (C-06).
+- **Pestañas del resumen:** toolchain: gcc 15.2 en Apolo II, gcc 14.2 en
+  Apolo III (A-04). En la VM todos tienen `gnu14` (I-06): la pestaña Apolo II
+  aclara que en su clúster verá `gnu15`. Sin `module use`: en Apolo III el
+  software que no sale en `module avail` aparece al cargar el módulo del que
+  depende (`alphafold3` con `apptainer`; comprobado el 2-dic en la C-06).
 - **Laboratorio `modulos`:** el trabajo falla sin numpy, el usuario busca el
-  módulo con `module spider`, lo carga en el script y el trabajo termina. Cierra con
+  módulo con `module avail`, lo carga en el script y el trabajo termina. Cierra con
   `apolo-training verificar modulos`. Nombre
   del módulo: I-07 (propuesta `py3-numpy/1.26.4`).
-- **Quiz (2):** `avail` frente a `spider`; dónde se carga el módulo para que
-  funcione en el trabajo.
+- **Quiz (2):** cómo se usa el software instalado (módulos, no `dnf`); dónde
+  se carga el módulo para que funcione en el trabajo.
 
 ### 5 · Trabajos con Slurm · 13 min
 

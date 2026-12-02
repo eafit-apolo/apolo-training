@@ -42,6 +42,7 @@ la interfaz y la versión en inglés del contenido usen siempre la misma palabra
 | ----------------------- | -------------------- | -------------------------------------------------------------------------- |
 | módulo (de software)    | module               | El de Lmod. No confundir con «módulo del curso».                           |
 | cargar (un módulo)      | load (a module)      |                                                                            |
+| toolchain               | toolchain            | En cursiva: el compilador y su MPI que se cargan al entrar.                |
 | ambiente (de conda)     | environment          | No «entorno». Se crea con `conda create` y se activa con `conda activate`. |
 | terminal                | terminal             |                                                                            |
 | carpeta                 | folder               | No «directorio» en el texto.                                               |
