@@ -295,10 +295,17 @@ plataforma.
   miedo.
 - **Pestañas del resumen:** versión de `miniconda3` de cada clúster
   (25.11.1 en Apolo II; 25.5.1 por defecto en Apolo III, A-04) y la partición
-  del trabajo de ejemplo (siempre con `-p`).
-- **Práctica en su clúster real**, sin `apolo-training verificar`: crear un
-  ambiente, instalar un paquete y usarlo en un trabajo corto. Los comandos se
-  prueban en Apolo II y en Apolo III (C-14).
+  del trabajo de ejemplo (siempre con `-p`: `learning` en Apolo II y `bigmem`
+  en Apolo III, las de la graduación).
+- **Cómo se activa (C-14):** `module load miniconda3` y
+  `conda activate <ambiente>`, igual en la terminal y en el script: el módulo
+  ya deja listo `conda activate` (comprobado el 2-dic en Apolo II y Apolo III;
+  los ambientes quedan en `~/.conda/envs`), sin la línea `eval` ni
+  `conda init`. Los paquetes siempre con
+  `-c conda-forge --override-channels`, para no depender del canal de Anaconda.
+- **Práctica en su clúster real**, sin `apolo-training verificar`: crear el
+  ambiente `analisis` (Python 3.12 y pandas), usarlo en un trabajo corto
+  (`conda.sh`) y medir `~/.conda` antes y después de `conda clean --all`.
 - **Quiz (2):** dónde se activa el ambiente para que funcione en el trabajo;
   qué hacer cuando los ambientes llenan la cuota.
 
@@ -313,8 +320,29 @@ plataforma.
   <https://apolo-docs.readthedocs.io>.
 - **Qué sigue:** con todo aprobado, el equipo aplica la QOS normal en su clúster
   real.
-- **Quiz final (9):** una pregunta de cada módulo del 1 al 8 (la de conda la
-  pasa la C-14), más una de integración; se aprueba con 80 % (8 de 9).
+- **Quiz final (9):** una pregunta de cada módulo del 1 al 8, más una de
+  integración; se aprueba con 80 % (8 de 9). La de conda la dejó la C-14, lista
+  para copiar en `m09/cierre`:
+
+  ```yaml
+  - clave: m09-conda
+    enunciado: >-
+      Necesitas un paquete de Python que no sale en `module avail`. ¿Qué haces?
+    opciones:
+      - texto: >-
+          Creo un ambiente de conda con conda-forge, instalo el paquete en él y
+          lo activo en el script de mis trabajos.
+        correcta: true
+      - texto: Lo instalo con `sudo dnf install`.
+      - texto: Corro `conda init` y lo instalo en el ambiente `base`.
+      - texto: No se puede, porque solo se usa el software de los módulos.
+    explicacion: >-
+      Si tu software se instala con conda, úsalo sin miedo: conda lo instala
+      en tu carpeta personal, sin permisos de administrador, en un ambiente
+      aparte. El ambiente se activa en el script del trabajo, después de
+      `module load miniconda3`. `conda init` choca con los
+      módulos, y en `base` no tienes permisos de escritura.
+  ```
 
 ## Reparto de videos
 
@@ -335,7 +363,6 @@ M-09. El otro lo revisa antes de grabar.
 | Nombre del módulo de Python con numpy                                                   | módulos 4 a 7    | I-07        |
 | Enlace a la guía de OnDemand en apolo-docs                                              | módulo 7         | C-09        |
 | Enlace vigente a la guía de la VPN en el correo de bienvenida                           | módulo 1         | A-17        |
-| Versión de `miniconda3` y comandos de conda probados en Apolo II y Apolo III            | módulo 8         | C-14        |
 | Las 10 preguntas más repetidas en soporte                                               | quices           | A-10        |
 
 ## Cambios que este mapa pidió al plan (A-12)
