@@ -19,15 +19,8 @@ resumen de la C-14.
 - Se graba en un **clúster real** con una cuenta de demostración, porque la
   práctica de este módulo es en el clúster del usuario, no en la VM. Sin
   ambientes previos en esa cuenta.
-- Por confirmar en Apolo II y en Apolo III con la C-14, antes de grabar:
-  - Que `conda activate` funcione después de `module load miniconda3`, sin
-    `conda init`. Si no funciona, el guion pasa a usar la línea `eval` también
-    en la terminal.
-  - Que la línea `eval "$(conda shell.bash hook)"` active el ambiente dentro
-    del trabajo.
-  - Dónde quedan los ambientes y el caché (se espera `~/.conda`) y cuánto pesa
-    el ambiente de ejemplo, para decir la cifra real en «Cuidar la cuota».
-  - La partición del trabajo de ejemplo en ese clúster.
+- La partición del trabajo de ejemplo: `learning` en Apolo II y `bigmem` en
+  Apolo III.
 - El script `conda.sh` ya escrito (ver «Dentro de un trabajo»).
 - **En la edición:** cortar la espera mientras conda resuelve y descarga, y
   tapar nombres de nodos si salen en la salida del trabajo.
@@ -74,12 +67,12 @@ resumen de la C-14.
 
 ### 2:45 · Dentro de un trabajo
 
-| Qué se dice                                                                                                                                                                             | Qué se muestra                                                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| «Como con los módulos, el trabajo de Slurm corre en un nodo de cómputo y tiene que activar el ambiente por su cuenta.»                                                                  | Se escribe `cat conda.sh`.                                                                                                          |
-| «En el script, después de las directivas, cargas miniconda3, preparas conda con esta línea eval, activas el ambiente y corres tu programa. La línea eval cópiala tal cual del resumen.» | Se señalan en orden: `module load miniconda3`, `eval "$(conda shell.bash hook)"`, `conda activate analisis` y la línea de `python`. |
-| «Lo envías con sbatch y, como siempre, con guion p y la partición de tu clúster.»                                                                                                       | Se escribe `sbatch -p <partición> conda.sh` y luego `squeue --me`.                                                                  |
-| «Cuando termina, en la salida está la versión de pandas: el trabajo usó tu ambiente.»                                                                                                   | Se escribe `cat slurm-<JobID>.out`; sale la versión.                                                                                |
+| Qué se dice                                                                                                                                | Qué se muestra                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| «Como con los módulos, el trabajo de Slurm corre en un nodo de cómputo y tiene que activar el ambiente por su cuenta.»                     | Se escribe `cat conda.sh`.                                                                       |
+| «En el script, después de las directivas, haces lo mismo que en la terminal: cargas miniconda3, activas el ambiente y corres tu programa.» | Se señalan en orden: `module load miniconda3`, `conda activate analisis` y la línea de `python`. |
+| «Lo envías con sbatch y, como siempre, con guion p y la partición de tu clúster.»                                                          | Se escribe `sbatch -p <partición> conda.sh` y luego `squeue -u $USER`.                           |
+| «Cuando termina, en la salida está la versión de pandas: el trabajo usó tu ambiente.»                                                      | Se escribe `cat slurm-<JobID>.out`; sale la versión.                                             |
 
 ### 3:35 · Cuidar la cuota
 
@@ -105,7 +98,6 @@ resumen de la C-14.
 #SBATCH --time=00:05:00
 
 module load miniconda3
-eval "$(conda shell.bash hook)"
 conda activate analisis
 
 python -c "import pandas; print(pandas.__version__)"
@@ -113,6 +105,6 @@ python -c "import pandas; print(pandas.__version__)"
 
 ## Revisión
 
-- [ ] Comandos probados en Apolo II y en Apolo III (C-14).
+- [x] Comandos probados en Apolo II y en Apolo III (C-14).
 - [ ] Revisado por Juan antes de grabar.
 - [ ] Dura 5 minutos o menos ya editado.

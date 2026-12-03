@@ -25,7 +25,7 @@ video: m05-trabajos
 # terminal, archivos, modulos, memoria, nucleos o paralelo.
 practicas: [memoria]
 
-# Opcional. 1 o 2 preguntas por lección (8 en el quiz final, con
+# Opcional. 1 o 2 preguntas por lección (9 en el quiz final, con
 # quiz_final: true). La plataforma muestra el quiz al final de la lección.
 # - clave: mNN- y un nombre corto; no se cambia aunque cambie el texto.
 # - opciones: de 2 a 5. Marca solo las correctas con correcta: true; si hay más

@@ -63,7 +63,7 @@
       "items": { "$ref": "#/$defs/pregunta" }
     },
     "quiz_final": {
-      "description": "true solo en el quiz final del curso (m08).",
+      "description": "true solo en el quiz final del curso (m09).",
       "type": "boolean"
     }
   },
