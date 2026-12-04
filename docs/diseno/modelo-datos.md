@@ -284,8 +284,8 @@ usuario. Una lección no mezcla `todos` con los de un sistema: lo revisa el
 importador, que también rechaza un front matter con un solo sistema.
 
 **quizzes, preguntas, opciones.** Un quiz pertenece a una lección y se
-identifica por ella (`leccion_id` único). El quiz final (8 preguntas, en
-`m08/cierre`) tiene `es_final = true`. `preguntas.clave` es única en todo el
+identifica por ella (`leccion_id` único). El quiz final (9 preguntas, en
+`m09/cierre`) tiene `es_final = true`. `preguntas.clave` es única en todo el
 curso y no cambia aunque cambie el texto, así se conservan los intentos. Los
 textos van en los dos idiomas; si falta el inglés, la API devuelve el español
 con `fallback = true`. La columna `opciones.correcta` nunca se envía al
@@ -407,7 +407,8 @@ OnDemand fuera del curso, P-01):
 - **Graduación por lotes** en el clúster real, sin OnDemand.
 - **`quizzes.clave` sale:** el front matter no la tiene; un quiz se identifica
   por su lección.
-- **Nueve módulos (0 a 8)** y quiz final de **8** preguntas.
+- **Nueve módulos (0 a 8)** y quiz final de **8** preguntas. Desde el 12-nov
+  son diez (0 a 9, con conda en el 8) y el quiz final tiene 9 (C-14 y C-11).
 
 El contrato (`api/openapi.yaml`: `LabId`, `/api/internal/labs`, `escenario` y
 la terminal) y `flujos.md` se alinean en el PR de ajuste del diseño.

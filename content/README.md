@@ -83,6 +83,9 @@ plataforma a partir del front matter.
 
 - **Comandos** en bloques `bash`, sin el `$` del prompt. Las salidas, en
   bloques `text`.
+- **Un texto para copiar que no es un comando** (por ejemplo, un correo), en
+  un bloque con su nombre (`correo`): lleva «Copiar» y no se resalta. Los
+  bloques `text` no se copian.
 - **Valores a reemplazar** entre `<ángulos>`: `ssh <usuario>@…`,
   `#SBATCH --partition=<partición>`.
 - **En Slurm, siempre con partición:** en el script
