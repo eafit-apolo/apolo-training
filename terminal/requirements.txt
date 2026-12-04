@@ -1,6 +1,10 @@
 # Dependencias del gateway (imagen y desarrollo). Las comunes con la API van
 # en la misma versión que en api/requirements.txt.
 fastapi==0.143.0
+# Fijada: FastAPI la trae para fastapi.telemetry y, desde la 1.46, importar
+# opentelemetry._logs avisa que está obsoleto; con filterwarnings = error,
+# las pruebas no arrancan. Subirla cuando una versión de FastAPI deje de usarlo.
+opentelemetry-api==1.45.3
 # [standard] trae la librería websockets, que uvicorn necesita para servir WebSocket.
 uvicorn[standard]==0.54.0
 pydantic-settings==2.15.0
