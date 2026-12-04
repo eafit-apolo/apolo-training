@@ -82,6 +82,25 @@ un proyecto no le cambia las versiones a otro.
 **Si tu software se puede instalar con conda, úsalo sin miedo.** Es la forma
 recomendada de tener tu propio software en Apolo.
 
+**Cuándo es mejor pedir un módulo.** Conda trae el software compilado para
+funcionar en cualquier computador, no para Apolo. En paquetes de Python o R, y
+en lo que calcula en la GPU (como PyTorch), no se nota. Sí se nota en dos
+casos:
+
+- **Programas que usan MPI para repartirse entre varios nodos.** El MPI que
+  instala conda no está hecho para la red ni para el Slurm del clúster: puede
+  no funcionar o correr mucho más lento. Usa el MPI del _toolchain_ que ya
+  tienes cargado (módulo 4).
+- **Programas compilados que hacen el cálculo en la CPU**, como las
+  simulaciones (OpenFOAM, por ejemplo). Conda no aprovecha las instrucciones de
+  los procesadores del clúster; compilados para Apolo, como módulos, corren más
+  rápido.
+
+**Antes de crear un ambiente, revisa tu proyecto:** qué programas usa, si se
+instalan con conda (su documentación suele decirlo) y si alguno cae en esos dos
+casos. Si todo se instala con conda y nada cae ahí, usa conda. Si no, busca en
+`module avail` y, si no está, escribe a `apolo@eafit.edu.co` para pedirlo.
+
 ### 1. Cargar conda
 
 Conda viene en el módulo `miniconda3`. En el nodo de login:
