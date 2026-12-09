@@ -312,6 +312,7 @@ certificado TLS (ver `ansible/README.md`).
 | ------------------- | ---------------- | --------------------------------------------------------------- |
 | `/`                 | `web:8080`       | La web entrega `index.html` para las rutas de Angular           |
 | `/api/`             | `api:8000`       | Con la ruta completa y `X-Forwarded-For`/`-Proto`               |
+| `/api/internal/`    | `api:8000`       | Solo desde la 116 (`internal-permitidos.conf`); los demás, 403  |
 | `/api/panel/videos` | `api:8000`       | Subida de videos de hasta 2 GB, sin buffer en el proxy          |
 | `/ws/terminal`      | `terminal:8001`  | WebSocket (Upgrade, HTTP/1.1), timeouts de 2 h                  |
 | `/media-interno/`   | `media/` (disco) | `internal`: solo con el `X-Accel-Redirect` de la API, con Range |
@@ -330,6 +331,12 @@ certificado TLS (ver `ansible/README.md`).
   `/api/internal/*` y tiene que ser igual al de la 116 (rol `admin`, V-04).
   `db_password` solo se usa al crear la base, con `pgdata/` vacío: cambiarla
   después no cambia la clave (hace falta `ALTER USER training PASSWORD …`).
+- **`/api/internal/*` solo desde la 116.** Además del token de servicio,
+  nginx deja pasar solo los `allow` de `/srv/apolo-training/internal-permitidos.conf`,
+  que escribe el rol `deploy` (`deploy_internal_permitidos`, con la IP del
+  inventario: no va al repo), y a los demás les responde 403 sin llegar a la
+  API. Va montado fuera de `conf.d`: ahí nginx lo aplicaría a todo el sitio.
+  La 116 también tiene que estar en `docker_443_permitido` (DOCKER-USER).
 - **Upstreams con `resolve`.** nginx arranca aunque `api`, `web` o `terminal`
   no estén (responde 502 en sus rutas) y sigue su IP si se recrean.
 - **CSP Ya es obligatoria**
@@ -348,6 +355,8 @@ ansible-playbook site.yml --limit web
 #    Después de esta vez, las versiones nuevas van con ansible/deploy.yml.
 sudo install -m 0644 deploy/compose.yaml /srv/apolo-training/compose.yaml
 sudo install -m 0644 deploy/nginx.conf /srv/apolo-training/nginx.conf
+# Y /srv/apolo-training/internal-permitidos.conf con «allow <IP de la 116>;»
+# (después lo escribe ansible/deploy.yml). Sin él, el proxy no arranca.
 cd /srv/apolo-training
 echo "TAG=0.1.0" | sudo tee .env   # la versión X.Y.Z a levantar
 docker compose pull
@@ -361,8 +370,9 @@ ansible-playbook site.yml --limit web
 
 ### Cambiar `nginx.conf`
 
-El proxy monta el archivo, no la carpeta: si se reemplaza (`install`, `git`,
-Ansible), el contenedor sigue viendo el viejo. Por eso es `restart` y no
+El proxy monta los archivos, no la carpeta: si se reemplaza `nginx.conf` o
+`internal-permitidos.conf` (`install`, `git`, Ansible), el contenedor sigue
+viendo el viejo. Por eso es `restart` y no
 `nginx -s reload`, y antes se prueba en un contenedor aparte:
 
 ```bash

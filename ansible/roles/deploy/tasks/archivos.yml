@@ -16,6 +16,17 @@
     mode: "0644"
   register: deploy_nginx
 
+# Los allow de /api/internal/ que incluye nginx.conf. Las IPs salen del
+# inventario (cifrado), no del repo.
+- name: Orígenes de /api/internal/
+  ansible.builtin.template:
+    src: internal-permitidos.conf.j2
+    dest: "{{ deploy_raiz }}/internal-permitidos.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  register: deploy_internal
+
 # Solo la línea TAG: el resto del .env (TERMINAL_SSH_HOST, por ejemplo) no se
 # toca. Compose lo lee de la carpeta del proyecto.
 - name: TAG en el .env
@@ -44,4 +55,4 @@
       - -t
     chdir: "{{ deploy_raiz }}"
   changed_when: false
-  when: deploy_nginx is changed
+  when: deploy_nginx is changed or deploy_internal is changed

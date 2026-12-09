@@ -20,6 +20,9 @@ services:
     volumes:
       # Va en conf.d: la imagen ya trae events y http, y lo incluye ahí.
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      # allow de /api/internal/ (la IP de la 116), que escribe el rol deploy.
+      # Fuera de conf.d: ahí nginx lo incluiría para todo el sitio.
+      - ./internal-permitidos.conf:/etc/nginx/apolo/internal-permitidos.conf:ro,Z
       # Retos que escribe certbot en el host.
       - ${APOLO_TRAINING_RAIZ:-/srv/apolo-training}/acme:/var/www/acme:ro,Z
       # Certificado y llave (600, root) que deja el script de certbot.
