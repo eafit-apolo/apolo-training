@@ -95,6 +95,11 @@ mismo que con `apolo-training verificar`.
   viva («última sincronización» en Mi progreso). Más de 5000 registros van en
   varios envíos.
 - `detalle` es el mensaje del verificador en español, hasta 200 caracteres.
+- **lastlog solo registra sesiones con terminal** (probado en Rocky 9): una
+  sesión SSH interactiva o la terminal de la plataforma (abre una PTY) cuentan;
+  `ssh vm comando` sin `-t` y SFTP no. `su - usuario` también escribe lastlog,
+  así que un administrador que lo use aprueba `conexion` por el usuario;
+  `runuser`, el que usa `alta`, no.
 
 Revisar en la 116:
 

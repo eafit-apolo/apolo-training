@@ -118,9 +118,17 @@ def local(texto):
     return datetime.datetime.fromisoformat(texto).astimezone()
 
 
+# Como root, el hijo que revisa los archivos baja al UID del usuario (1001 en
+# estas pruebas), que no puede leer las carpetas temporales de pytest.
+COMO_ROOT = os.geteuid() == 0
+
+
 # --- reporte --json ---------------------------------------------------------
 
 
+@pytest.mark.skipif(
+    COMO_ROOT, reason="como root lo cubre test_como_root_lee_con_el_uid_del_usuario"
+)
 def test_json_con_el_mejor_estado_de_cada_practica(correr, curso, comandos):
     ana = curso["cuentas"]["ana"]
     material(
@@ -177,6 +185,20 @@ def test_json_con_el_mejor_estado_de_cada_practica(correr, curso, comandos):
     # más que el JSON.
     (sacct,) = [x["cmd"] for x in comandos.llamadas() if x["cmd"][0] == "sacct"]
     assert sacct[1:7] == ["-a", "-n", "-P", "-A", "curso-apolo2,curso-apolo3", "-S"]
+
+
+@pytest.mark.skipif(not COMO_ROOT, reason="solo como root hay permisos que bajar")
+def test_como_root_lee_con_el_uid_del_usuario(correr, curso):
+    # La respuesta es correcta, pero está en un home que solo root puede leer
+    # (como un enlace a /etc/shadow): con el UID del usuario no se ve.
+    material(curso["cuentas"]["ana"], respuesta=f"la clave es {curso['clave']}\n")
+
+    r = correr("reporte", "--json")
+
+    assert r.codigo == 0, r.error
+    labs = por_lab(json.loads(r.salida), "ana")
+    assert "terminal" not in labs
+    assert labs["memoria"]["estado"] == "aprobado"  # sacct sí se lee como root
 
 
 def test_solo_lo_intentado_y_sin_las_bajas(correr, curso, conf):
