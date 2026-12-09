@@ -29,6 +29,8 @@ COMANDOS = (
     "pkill",
     "runuser",
     "getent",
+    "sacct",
+    "squeue",
 )
 TOKEN = "token-de-prueba"
 
@@ -182,6 +184,7 @@ def vm(monkeypatch):
     monkeypatch.setattr(admin, "es_del_curso", lambda u: u in v.del_curso)
     monkeypatch.setattr(admin, "home_de", lambda u: v.homes.get(u))
     monkeypatch.setattr(admin, "ESPERA_SACCTMGR", 0)
+    monkeypatch.setattr(admin, "ESPERA_ENVIO", 0)
     return v
 
 
