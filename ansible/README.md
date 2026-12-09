@@ -212,18 +212,22 @@ Docker CE del repositorio oficial para RHEL (se quitan podman, buildah y runc),
 con el plugin de Compose. Solo los administradores están en el grupo `docker`,
 que equivale a ser root.
 
-| Qué              | Cómo queda                                                                   | Por qué                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `daemon.json`    | `json-file` 10m × 3, `live-restore`, `selinux-enabled`                       | Logs acotados; reiniciar el daemon no tumba contenedores; Docker CE trae SELinux apagado |
-| Reenvío (`base`) | `base_reenvio_politica: accept`                                              | Los puertos publicados y la salida de los contenedores pasan por forward                 |
-| DOCKER-USER      | 443 publicado solo desde `docker_443_permitido`; resto, rechazado            | Docker publica con DNAT y se salta la cadena `entrada` de nftables                       |
-| Salida           | Contenedores sin acceso a `docker_salida_bloqueada`                          | Lo mismo que F3–F5 para la VM                                                            |
-| Datos            | `/srv/apolo-training/{media,pgdata,backups,tls,secrets}`, `container_file_t` | En el compose, `:Z` si el volumen es de un contenedor, `:z` si se comparte               |
+| Qué              | Cómo queda                                                                    | Por qué                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `daemon.json`    | `json-file` 10m × 3, `live-restore`, `selinux-enabled`                        | Logs acotados; reiniciar el daemon no tumba contenedores; Docker CE trae SELinux apagado |
+| Reenvío (`base`) | `base_reenvio_politica: accept`                                               | Los puertos publicados y la salida de los contenedores pasan por forward                 |
+| DOCKER-USER      | 443 publicado solo desde `docker_443_permitido` (VPN y 116); resto, rechazado | Docker publica con DNAT y se salta la cadena `entrada` de nftables                       |
+| Salida           | Contenedores sin acceso a `docker_salida_bloqueada`                           | Lo mismo que F3–F5 para la VM                                                            |
+| Datos            | `/srv/apolo-training/{media,pgdata,backups,tls,secrets}`, `container_file_t`  | En el compose, `:Z` si el volumen es de un contenedor, `:z` si se comparte               |
 
 - Las reglas de DOCKER-USER están en `/usr/local/sbin/docker-user` y las pone
   la unidad `docker-user.service` después de docker (y otra vez si docker se
   reinicia). Solo filtran lo que entra por la interfaz externa, para no cortar
   la salida de los contenedores.
+- La 116 no está en la red de la VPN y entra aparte (`web_ip_practica`, el
+  `ansible_host` del grupo `practica` en el inventario): la necesita para
+  `/api/internal/*` (altas, bajas y reporte de prácticas). Sin esa línea, la
+  116 recibe un rechazo en el 443 y `apolo-training-admin` da «sin respuesta».
 - Solo el proxy publica puertos (`443`); `api`, `db` y `terminal` van en la red
   interna del compose sin `ports:`.
 - El proyecto de prueba (`/srv/apolo-training/prueba`) era un nginx en el 443
@@ -289,17 +293,17 @@ ansible-playbook deploy.yml -e deploy_tag=0.2.0                       # desplega
 ansible-playbook deploy.yml -e deploy_tag=0.1.0 -e deploy_migrar=false # revertir
 ```
 
-| Paso             | Qué hace                                                                      | Si falla                                         |
-| ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
-| Versión          | `deploy_tag` tiene que ser `X.Y.Z`; `0.2`, `latest` o `main` no pasan         | No toca nada                                     |
-| Imágenes         | Baja `api`, `web` y `terminal` con esa etiqueta, si no están ya               | No toca nada (¿existe el tag en GHCR?)           |
-| Versión anterior | Lee el `TAG` del `.env`: es a la que se revierte                              | —                                                |
-| Respaldo         | `pg_dump` en `backups/antes-de-X.Y.Z-<fecha>.dump`, si cambia de versión      | No toca nada                                     |
-| Archivos         | `compose.yaml` y `nginx.conf` desde `deploy/`; solo la línea `TAG` del `.env` | Si `nginx -t` falla, el proxy sigue con el viejo |
-| Migraciones      | `docker compose run --rm api alembic upgrade head`, con la imagen nueva       | Nada se levanta; la versión que corre sigue      |
-| Contenido        | `python -m app.importar` con el `content/` que va dentro de la imagen         | No carga nada; la versión que corre sigue        |
-| Arriba           | `up -d --wait`; si cambió `nginx.conf`, reinicia el proxy                     | `docker compose ps` y `logs`                     |
-| Verificación     | `/api/health` desde tu equipo (por la VPN) hasta que diga la versión nueva    | 2 minutos de reintentos                          |
+| Paso             | Qué hace                                                                                                                                                     | Si falla                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Versión          | `deploy_tag` tiene que ser `X.Y.Z`; `0.2`, `latest` o `main` no pasan                                                                                        | No toca nada                                     |
+| Imágenes         | Baja `api`, `web` y `terminal` con esa etiqueta, si no están ya                                                                                              | No toca nada (¿existe el tag en GHCR?)           |
+| Versión anterior | Lee el `TAG` del `.env`: es a la que se revierte                                                                                                             | —                                                |
+| Respaldo         | `pg_dump` en `backups/antes-de-X.Y.Z-<fecha>.dump`, si cambia de versión                                                                                     | No toca nada                                     |
+| Archivos         | `compose.yaml`, `nginx.conf` y `internal-permitidos.conf` (los `allow` de `/api/internal/`, de `deploy_internal_permitidos`); solo la línea `TAG` del `.env` | Si `nginx -t` falla, el proxy sigue con el viejo |
+| Migraciones      | `docker compose run --rm api alembic upgrade head`, con la imagen nueva                                                                                      | Nada se levanta; la versión que corre sigue      |
+| Contenido        | `python -m app.importar` con el `content/` que va dentro de la imagen                                                                                        | No carga nada; la versión que corre sigue        |
+| Arriba           | `up -d --wait`; si cambió `nginx.conf` o sus `allow`, reinicia el proxy                                                                                      | `docker compose ps` y `logs`                     |
+| Verificación     | `/api/health` desde tu equipo (por la VPN) hasta que diga la versión nueva                                                                                   | 2 minutos de reintentos                          |
 
 - **Revertir** es lo mismo con la etiqueta anterior (el resumen del final la
   muestra). Va con `deploy_migrar=false` porque la versión vieja no conoce las

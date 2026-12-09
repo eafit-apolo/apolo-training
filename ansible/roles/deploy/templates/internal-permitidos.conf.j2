@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+# Orígenes que pueden llamar a /api/internal/* (lo incluye nginx.conf, seguido
+# de «deny all»). Valores: deploy_internal_permitidos en group_vars/web.
+{% for origen in deploy_internal_permitidos %}
+allow {{ origen }};
+{% endfor %}

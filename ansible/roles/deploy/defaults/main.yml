@@ -25,6 +25,10 @@ deploy_imagenes:
 # (root, 0700).
 deploy_respaldos: "{{ deploy_raiz }}/backups"
 
+# Orígenes (IP o red) que pueden llamar a /api/internal/*: la VM de práctica.
+# Los demás reciben 403 de nginx. Vacío: el despliegue no empieza.
+deploy_internal_permitidos: []
+
 # /api/health de la plataforma. Se consulta desde el equipo del admin (por la
 # VPN, como un usuario) hasta que reporte la versión desplegada.
 deploy_url_salud: ""

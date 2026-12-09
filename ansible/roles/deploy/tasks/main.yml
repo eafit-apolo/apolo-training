@@ -10,9 +10,11 @@
     that:
       - deploy_tag is match('^[0-9]+\.[0-9]+\.[0-9]+$')
       - deploy_url_salud | length > 0
+      - deploy_internal_permitidos | length > 0
     fail_msg: >-
       deploy_tag debe ser X.Y.Z completo (-e deploy_tag=0.2.0), no
-      '{{ deploy_tag }}'; deploy_url_salud va en group_vars/web.
+      '{{ deploy_tag }}'; deploy_url_salud y deploy_internal_permitidos van
+      en group_vars/web.
 
 # Si la etiqueta no existe en GHCR falla aquí, antes de cambiar nada.
 # not_present: X.Y.Z no se mueve, así que si la imagen ya está no la vuelve a
@@ -90,15 +92,15 @@
     wait: true
     wait_timeout: 180
 
-# El proxy monta el archivo, no la carpeta: tras reemplazarlo sigue viendo el
-# viejo hasta reiniciar (ver «Cambiar nginx.conf» en deploy/README.md).
-- name: Reiniciar el proxy (cambió nginx.conf)
+# El proxy monta los archivos, no la carpeta: tras reemplazarlos sigue viendo
+# los viejos hasta reiniciar (ver «Cambiar nginx.conf» en deploy/README.md).
+- name: Reiniciar el proxy (cambió nginx.conf o sus allow)
   community.docker.docker_compose_v2:
     project_src: "{{ deploy_raiz }}"
     services:
       - proxy
     state: restarted
-  when: deploy_nginx is changed
+  when: deploy_nginx is changed or deploy_internal is changed
 
 - name: Verificación
   ansible.builtin.import_tasks: salud.yml
