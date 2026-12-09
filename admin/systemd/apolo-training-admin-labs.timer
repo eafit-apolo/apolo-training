@@ -1,0 +1,11 @@
+[Unit]
+Description=apolo-training: progreso de las prácticas a la plataforma, cada 5 minutos
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=30s
+# Si un envío sigue corriendo, systemd no arranca otro: el siguiente sale a
+# los 5 minutos con el reporte completo.
+
+[Install]
+WantedBy=timers.target

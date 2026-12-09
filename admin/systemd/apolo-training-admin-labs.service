@@ -1,0 +1,13 @@
+[Unit]
+Description=apolo-training: enviar el progreso de las prácticas a la plataforma
+Wants=network-online.target
+After=network-online.target slurmdbd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/apolo-training-admin reporte --enviar
+# Los reintentos (15 + 30 + 60 s más el timeout de cada intento) caben en
+# menos de 3 minutos; si algo se cuelga, se corta antes del siguiente disparo.
+TimeoutStartSec=4min
+# Que no le quite CPU a los trabajos del curso.
+Nice=10

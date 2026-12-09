@@ -208,8 +208,8 @@ sequenceDiagram
   participant API as API
   participant DB as PostgreSQL
 
-  T->>C: reporte --json
-  C->>S: sacct -a de las cuentas curso-*
+  T->>C: reporte --enviar (arma el mismo JSON que reporte --json)
+  C->>S: sacct -a de las cuentas curso-* (una consulta para todos)
   C->>C: verificador: estado de cada laboratorio por usuario
   C->>N: POST /api/internal/labs (Bearer)
   N->>N: solo acepta la IP de la VM de práctica (si no, 403)

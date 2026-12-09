@@ -1,7 +1,7 @@
 ---
 # defaults file for roles/admin
-# apolo-training-admin (V-04): altas y bajas del curso en la 116 y la
-# plataforma. El comando y las unidades de systemd salen de admin/ del repo.
+# apolo-training-admin (V-04 y V-05): altas, bajas y reporte de prácticas
+# entre la 116 y la plataforma. El comando y las unidades salen de admin/.
 admin_fuentes: "{{ playbook_dir }}/../admin"
 
 # /etc/apolo-training/admin.conf

@@ -60,28 +60,36 @@
 - name: Aviso si falta el token
   ansible.builtin.debug:
     msg: >-
-      Falta vault_token_servicio: no se escribió {{ admin_token_archivo }} y
-      apolo-training-admin alta/baja fallarán hasta que se agregue al Vault.
+      Falta vault_token_servicio: no se escribió {{ admin_token_archivo }};
+      apolo-training-admin alta/baja fallarán y el timer de prácticas no
+      enviará nada hasta que se agregue al Vault.
   when: admin_token | length == 0
 
-- name: Unidades del archivado diario
+# archivar: diario, homes de las bajas. labs: cada 5 minutos, el reporte de
+# prácticas a POST /api/internal/labs (V-05).
+- name: Unidades de los timers
   ansible.builtin.copy:
-    src: "{{ admin_fuentes }}/systemd/apolo-training-admin-archivar.{{ item }}"
-    dest: /etc/systemd/system/apolo-training-admin-archivar.{{ item }}
+    src: "{{ admin_fuentes }}/systemd/apolo-training-admin-{{ item }}"
+    dest: /etc/systemd/system/apolo-training-admin-{{ item }}
     owner: root
     group: root
     mode: "0644"
   loop:
-    - service
-    - timer
+    - archivar.service
+    - archivar.timer
+    - labs.service
+    - labs.timer
   register: admin_unidades
 
-- name: Timer del archivado activo
+- name: Timers activos
   ansible.builtin.systemd_service:
-    name: apolo-training-admin-archivar.timer
+    name: apolo-training-admin-{{ item }}.timer
     enabled: true
     state: started
     daemon_reload: "{{ admin_unidades is changed }}"
+  loop:
+    - archivar
+    - labs
   # En --check las unidades no se copian de verdad: systemd todavía no conoce
-  # el timer la primera vez.
+  # los timers la primera vez.
   when: not (ansible_check_mode and admin_unidades is changed)

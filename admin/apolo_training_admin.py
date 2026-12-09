@@ -19,23 +19,36 @@ usa la biblioteca estándar. Se instala como /usr/sbin/apolo-training-admin.
       Empaqueta y borra el home de las bajas con 30 días o más. Lo corre el
       timer diario apolo-training-admin-archivar.timer.
 
+  reporte [--json | --enviar]
+      El mejor estado de cada práctica de cada usuario del curso, con el
+      verificador instalado y una sola consulta sacct -a de las cuentas
+      curso-*. --json imprime el ReporteLabs de api/openapi.yaml y --enviar lo
+      manda a POST /internal/labs, con reintentos si la plataforma no
+      responde. Lo corre cada 5 minutos apolo-training-admin-labs.timer.
+
 La configuración está en /etc/apolo-training/admin.conf (ver admin.conf.example)
 y el token de servicio en /etc/apolo-training/token (root, 600).
 """
 
 import argparse
+import collections
 import configparser
 import datetime
 import functools
 import grp
+import importlib.machinery
+import importlib.util
 import json
 import os
 import pwd
 import re
 import secrets
+import select
 import shlex
 import shutil
+import signal
 import string
+import struct
 import subprocess
 import sys
 import time
@@ -60,6 +73,41 @@ HOSTS_LOCALES = ("localhost", "127.0.0.1", "::1")
 # poco en terminarlos, así que se reintenta.
 INTENTOS_SACCTMGR = 10
 ESPERA_SACCTMGR = 2
+
+# --- reporte de prácticas (V-05) ---
+# Las prácticas que el verificador revisa en archivos del home; conexion sale
+# de lastlog y las demás de sacct (trabajos curso-<práctica>).
+PRACTICAS_ARCHIVOS = {
+    "terminal": "terminal/respuesta.txt",
+    "archivos": "archivos/vuelta.txt",
+}
+PRACTICAS_SIN_TRABAJO = ("conexion", *PRACTICAS_ARCHIVOS)
+CAMPOS_SACCT = (
+    "JobID",
+    "JobName",
+    "User",
+    "State",
+    "AllocCPUS",
+    "Elapsed",
+    "TotalCPU",
+    "Submit",
+    "End",
+)
+PATRON_JOBID = re.compile(r"^[0-9]+(_[0-9]+)?$")  # el de RegistroLab
+LARGO_DETALLE = 200
+# sshd escribe la última entrada de cada UID en /var/log/lastlog: registros de
+# 292 bytes (int32 de la fecha, terminal y host) en la posición uid * 292.
+LASTLOG = "/var/log/lastlog"
+FORMATO_LASTLOG = struct.Struct("=i32s256s")
+# Segundos para revisar los archivos de un usuario antes de darlo por colgado.
+ESPERA_ARCHIVOS = 20
+# Registros por envío (maxItems de ReporteLabs).
+POR_ENVIO = 5000
+# Si la plataforma no responde: 4 intentos, esperando 15, 30 y 60 s. Con el
+# timeout de 15 s son menos de 3 minutos, antes del siguiente disparo.
+INTENTOS_ENVIO = 4
+ESPERA_ENVIO = 15
+ESTADOS_REINTENTO = (429, 502, 503, 504)
 
 PREDETERMINADOS = {
     "url": "",  # https://<plataforma>/api, obligatorio para alta y baja
@@ -531,6 +579,429 @@ def archivar(args, conf):
         raise Error("no se pudo archivar:\n  " + "\n  ".join(errores))
 
 
+# --- reporte de prácticas (V-05) --------------------------------------------
+
+
+def cargar_verificador(conf):
+    """El módulo del verificador instalado (bin/apolo-training, sin .py).
+
+    Así el reporte aplica exactamente los mismos criterios que ve el usuario
+    con apolo-training verificar.
+    """
+    ruta = os.path.join(conf["verificador"], "bin", "apolo-training")
+    if not os.path.isfile(ruta):
+        raise Error(f"no se encuentra el verificador {ruta}")
+    sys.dont_write_bytecode = True  # nada de __pycache__ en la carpeta compartida
+    cargador = importlib.machinery.SourceFileLoader("apolo_training", ruta)
+    modulo = importlib.util.module_from_spec(
+        importlib.util.spec_from_loader("apolo_training", cargador)
+    )
+    cargador.exec_module(modulo)
+    return modulo
+
+
+def usuarios_del_curso():
+    """{usuario: cluster} de los miembros de los grupos apolo2 y apolo3."""
+    usuarios = {}
+    for cluster in CLUSTERS:
+        try:
+            miembros = grp.getgrnam(cluster).gr_mem
+        except KeyError:
+            continue
+        for usuario in miembros:
+            usuarios.setdefault(usuario, cluster)
+    return usuarios
+
+
+def cuenta_de(usuario):
+    try:
+        return pwd.getpwnam(usuario)
+    except KeyError:
+        return None
+
+
+def consultar(cmd, **kwargs):
+    """Corre una consulta (sacct, squeue) y devuelve su salida.
+
+    A diferencia de correr(), no imprime el comando (ensuciaría el --json) y
+    deja stderr aparte para que los avisos no se mezclen con los datos.
+    """
+    try:
+        proceso = subprocess.run(
+            [shutil.which(cmd[0]) or cmd[0], *cmd[1:]],
+            capture_output=True,
+            text=True,
+            check=False,
+            **kwargs,
+        )
+    except OSError as e:
+        raise Error(f"{cmd[0]}: {e}") from None
+    if proceso.returncode != 0:
+        raise Error(
+            f"{cmd[0]} terminó con código {proceso.returncode}: {proceso.stderr.strip()}"
+        )
+    return proceso.stdout
+
+
+def trabajos_del_curso(at):
+    """Trabajos de las cuentas curso-* de la ventana del verificador, por usuario.
+
+    Una sola consulta sacct -a para todos. Devuelve {usuario: [(trabajo,
+    pasos)]}, con cada fila como diccionario campo -> valor. Los pasos no
+    traen User ni el nombre del trabajo, por eso se agrupan antes de repartir.
+    """
+    salida = consultar(
+        [
+            "sacct",
+            "-a",
+            "-n",
+            "-P",
+            "-A",
+            ",".join(f"curso-{c}" for c in CLUSTERS),
+            "-S",
+            at.VENTANA,
+            "-o",
+            ",".join(CAMPOS_SACCT),
+        ],
+        env=dict(os.environ, SLURM_TIME_FORMAT="standard"),
+    )
+    filas = []
+    for linea in salida.splitlines():
+        campos = linea.split("|")
+        if len(campos) == len(CAMPOS_SACCT):  # un | en el nombre la descuadra
+            filas.append(campos)
+    por_usuario = collections.defaultdict(list)
+    for trabajo, pasos in at.agrupar(filas):
+        trabajo = dict(zip(CAMPOS_SACCT, trabajo))
+        pasos = [dict(zip(CAMPOS_SACCT, p)) for p in pasos]
+        por_usuario[trabajo["User"]].append((trabajo, pasos))
+    return por_usuario
+
+
+def trabajos_vivos():
+    """JobID que Slurm todavía tiene, de todos los usuarios, o None si squeue
+    no responde (el verificador descarta con esto los trabajos fantasma)."""
+    try:
+        salida = consultar(["squeue", "-h", "-r", "-t", "all", "-o", "%i"])
+    except Error as e:
+        aviso(str(e))
+        return None
+    return {j for j in salida.split() if j}
+
+
+def sacct_en_memoria(grupos, *args):
+    """Hace las veces de Contexto.sacct con los trabajos ya leídos.
+
+    Las prácticas de Slurm piden --name=curso-<práctica> y -o con los campos;
+    se responde con esos campos de los trabajos (y sus pasos) con ese nombre.
+    """
+    nombre = campos = None
+    for i, arg in enumerate(args):
+        if arg.startswith("--name="):
+            nombre = arg.split("=", 1)[1]
+        elif arg == "-o" and i + 1 < len(args):
+            campos = args[i + 1].split(",")
+    if nombre is None or campos is None or not set(campos) <= set(CAMPOS_SACCT):
+        raise Error(f"el verificador pidió a sacct algo que el reporte no lee: {args}")
+    return [
+        [fila[c] for c in campos]
+        for trabajo, pasos in grupos
+        if trabajo["JobName"] == nombre
+        for fila in (trabajo, *pasos)
+    ]
+
+
+def fecha_sacct(texto):
+    """'2026-11-26T09:58:12' (hora local de sacct) con zona horaria, o None."""
+    try:
+        return datetime.datetime.fromisoformat(texto).astimezone()
+    except ValueError:  # Unknown, None: no ha terminado o no empezó
+        return None
+
+
+def hora_local(segundos):
+    """Segundos de la época como fecha en la zona de la VM, igual que sacct."""
+    return datetime.datetime.fromtimestamp(
+        segundos, tz=datetime.timezone.utc
+    ).astimezone()
+
+
+def orden_de_fin(grupo):
+    """Los terminados por hora de fin y después los que siguen en cola o corriendo."""
+    trabajo = grupo[0]
+    if fecha_sacct(trabajo["End"]):
+        return (0, trabajo["End"])
+    return (1, trabajo["Submit"])
+
+
+def detalle(at, clave, params):
+    """El mensaje del verificador (en español, el idioma de la plataforma)."""
+    try:
+        texto = at.texto("es", clave, **params)
+    except (KeyError, IndexError, ValueError):
+        return None
+    if len(texto) > LARGO_DETALLE:
+        texto = texto[: LARGO_DETALLE - 1] + "…"
+    return texto
+
+
+def registro(usuario, lab, estado, fecha, mensaje, jobid=None):
+    return {
+        "usuario": usuario,
+        "lab": lab,
+        "estado": estado,
+        "jobid": jobid if jobid and PATRON_JOBID.match(jobid) else None,
+        "fecha": fecha.isoformat(timespec="seconds"),
+        "detalle": mensaje,
+    }
+
+
+def practica_slurm(at, ctx, lab, grupos):
+    """Mejor estado de una práctica de Slurm y el trabajo que lo decidió.
+
+    El verificador solo dice si aprueba. Para saber con qué trabajo, se le
+    muestran los trabajos de a uno en orden de fin: el primero con el que
+    aprueba es el que la aprobó (en memoria, el COMPLETED después del
+    OUT_OF_MEMORY). Sin aprobar, el último intento. None si no hay trabajos.
+    """
+    propios = sorted(
+        (g for g in grupos if g[0]["JobName"] == f"curso-{lab}"), key=orden_de_fin
+    )
+    if not propios:
+        return None
+    for n in range(1, len(propios) + 1):
+        ctx.sacct = functools.partial(sacct_en_memoria, propios[:n])
+        aprobada, clave, params = at.VERIFICADORES[lab](ctx)
+        if aprobada:
+            break
+    trabajo = propios[n - 1][0]
+    fecha = fecha_sacct(trabajo["End"]) or fecha_sacct(trabajo["Submit"])
+    if fecha is None:
+        return None
+    return registro(
+        ctx.usuario,
+        lab,
+        "aprobado" if aprobada else "intentado",
+        fecha,
+        detalle(at, clave, params),
+        jobid=trabajo["JobID"],
+    )
+
+
+def ultima_conexion(uid):
+    """Última entrada por SSH (también la terminal de la plataforma), o None."""
+    try:
+        with open(LASTLOG, "rb") as f:
+            f.seek(uid * FORMATO_LASTLOG.size)
+            datos = f.read(FORMATO_LASTLOG.size)
+    except FileNotFoundError:
+        return None
+    if len(datos) < FORMATO_LASTLOG.size:
+        return None
+    segundos = FORMATO_LASTLOG.unpack(datos)[0]
+    if segundos <= 0:
+        return None
+    return hora_local(segundos)
+
+
+def revisar_archivos(at, ctx):
+    """terminal y archivos: [aprobada, clave, params, mtime del archivo o None]."""
+    resultado = {}
+    for lab, relativa in PRACTICAS_ARCHIVOS.items():
+        aprobada, clave, params = at.VERIFICADORES[lab](ctx)
+        try:
+            mtime = os.lstat(os.path.join(ctx.carpeta, relativa)).st_mtime
+        except OSError:
+            mtime = None
+        resultado[lab] = [aprobada, clave, params, mtime]
+    return resultado
+
+
+def como_usuario(cuenta, funcion):
+    """Corre funcion() en un proceso hijo con los permisos del usuario.
+
+    El reporte corre como root y lee archivos que el usuario controla: un
+    enlace a /etc/shadow no debe servirle de nada, y un FIFO o un archivo
+    enorme no deben colgar el timer (a los ESPERA_ARCHIVOS s se mata al hijo).
+    El resultado vuelve en JSON por un pipe.
+    """
+    lectura, escritura = os.pipe()
+    pid = os.fork()
+    if pid == 0:  # hijo
+        codigo = 1
+        try:
+            os.close(lectura)
+            if os.geteuid() == 0:  # en las pruebas ya es un usuario cualquiera
+                os.setgroups(os.getgrouplist(cuenta.pw_name, cuenta.pw_gid))
+                os.setgid(cuenta.pw_gid)
+                os.setuid(cuenta.pw_uid)
+            datos = json.dumps(funcion()).encode("utf-8")
+            with os.fdopen(escritura, "wb") as f:
+                f.write(datos)
+            codigo = 0
+        except BaseException as e:
+            os.write(2, f"  aviso: {cuenta.pw_name}: {e}\n".encode())
+        finally:
+            os._exit(codigo)
+    os.close(escritura)
+    with os.fdopen(lectura, "rb") as f:
+        listo, _, _ = select.select([f], [], [], ESPERA_ARCHIVOS)
+        if not listo:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+            raise Error(f"revisar sus archivos tardó más de {ESPERA_ARCHIVOS} s")
+        datos = f.read()
+    _, estado = os.waitpid(pid, 0)
+    if estado != 0 or not datos:
+        raise Error("no se pudieron revisar sus archivos")
+    return json.loads(datos.decode("utf-8"))
+
+
+def registros_de(at, conf, usuario, cluster, grupos, vivos):
+    """Los registros de un usuario: solo las prácticas intentadas o aprobadas."""
+    cuenta = cuenta_de(usuario)
+    if cuenta is None:
+        aviso(f"{usuario}: está en el grupo {cluster} pero no tiene cuenta")
+        return []
+    registros = []
+
+    fecha = ultima_conexion(cuenta.pw_uid)
+    if fecha:
+        registros.append(
+            registro(
+                usuario, "conexion", "aprobado", fecha, detalle(at, "conexion_ok", {})
+            )
+        )
+
+    ctx = at.Contexto(
+        usuario=usuario,
+        home=cuenta.pw_dir,
+        base=conf["verificador"],
+        entorno={},
+        cluster=cluster,
+        vivos=vivos,
+    )
+    try:
+        archivos = como_usuario(cuenta, functools.partial(revisar_archivos, at, ctx))
+    except Error as e:
+        aviso(f"{usuario}: {e}")
+        archivos = {}
+    for lab, (aprobada, clave, params, mtime) in archivos.items():
+        if aprobada or mtime is not None:  # sin archivo: ni lo ha intentado
+            fecha = hora_local(mtime if mtime is not None else time.time())
+            registros.append(
+                registro(
+                    usuario,
+                    lab,
+                    "aprobado" if aprobada else "intentado",
+                    fecha,
+                    detalle(at, clave, params),
+                )
+            )
+
+    for lab in at.VERIFICADORES:
+        if lab in PRACTICAS_SIN_TRABAJO:
+            continue
+        try:
+            r = practica_slurm(at, ctx, lab, grupos)
+        except (Error, at.ErrorUso) as e:
+            aviso(f"{usuario}/{lab}: {e}")
+            continue
+        if r:
+            registros.append(r)
+
+    orden = list(at.VERIFICADORES)
+    return sorted(registros, key=lambda r: orden.index(r["lab"]))
+
+
+def armar_reporte(conf, at):
+    """El ReporteLabs completo: el mejor estado de cada práctica de cada usuario."""
+    generado_en = datetime.datetime.now().astimezone()
+    trabajos = trabajos_del_curso(at)
+    vivos = trabajos_vivos()
+    registros = []
+    for usuario, cluster in sorted(usuarios_del_curso().items()):
+        if os.path.exists(os.path.join(conf["bajas"], usuario)):
+            continue  # dado de baja: la plataforma ya no lo muestra
+        registros.extend(
+            registros_de(at, conf, usuario, cluster, trabajos.get(usuario, []), vivos)
+        )
+    return {
+        "generado_en": generado_en.isoformat(timespec="seconds"),
+        "registros": registros,
+    }
+
+
+def con_reintentos(funcion):
+    """Reintenta si la plataforma no responde o está reiniciando (502, 503…).
+
+    Un 401 o un 422 no se arreglan solos: fallan de una vez. Si se acaban los
+    intentos no pasa nada grave: el reporte es completo y el siguiente envío
+    pone todo al día.
+    """
+    espera = ESPERA_ENVIO
+    for intento in range(1, INTENTOS_ENVIO):
+        try:
+            return funcion()
+        except ErrorAPI as e:
+            if e.estado not in (None, *ESTADOS_REINTENTO):
+                raise
+            aviso(f"{e}; reintento {intento} de {INTENTOS_ENVIO - 1} en {espera} s")
+            time.sleep(espera)
+            espera *= 2
+    return funcion()  # el último intento: si falla, el error sale tal cual
+
+
+def enviar_reporte(conf, token, reporte):
+    registros = reporte["registros"]
+    aceptados = 0
+    ignorados = collections.Counter()
+    # Aunque no haya registros se envía: así la plataforma sabe que la VM está viva.
+    for inicio in range(0, max(len(registros), 1), POR_ENVIO):
+        lote = dict(reporte, registros=registros[inicio : inicio + POR_ENVIO])
+        resultado = con_reintentos(
+            functools.partial(llamar_api, conf, token, "POST", "/internal/labs", lote)
+        )
+        aceptados += resultado["aceptados"]
+        ignorados.update(i["motivo"] for i in resultado["ignorados"])
+    resumen = f"reporte enviado: {len(registros)} registros, {aceptados} aceptados"
+    if ignorados:
+        resumen += ", ignorados: " + ", ".join(
+            f"{motivo} {n}" for motivo, n in sorted(ignorados.items())
+        )
+    print(resumen, flush=True)
+
+
+def imprimir_tabla(reporte, labs):
+    """Resumen para el administrador: ✓ aprobado, ~ intentado, · nada."""
+    marcas = {"aprobado": "✓", "intentado": "~"}
+    por_usuario = collections.defaultdict(dict)
+    for r in reporte["registros"]:
+        por_usuario[r["usuario"]][r["lab"]] = marcas[r["estado"]]
+    ancho = max([len("usuario"), *map(len, por_usuario)])
+    print("usuario".ljust(ancho), *labs)
+    for usuario in sorted(por_usuario):
+        celdas = (por_usuario[usuario].get(lab, "·").ljust(len(lab)) for lab in labs)
+        print(usuario.ljust(ancho), *celdas)
+    print(f"\n{len(por_usuario)} usuarios con alguna práctica intentada.")
+
+
+def reporte(args, conf):
+    token = None
+    if args.enviar:  # antes de consultar nada: sin url o token no tiene sentido
+        validar_url(conf)
+        token = leer_token(conf)
+    at = cargar_verificador(conf)
+    datos = armar_reporte(conf, at)
+    if args.json:
+        json.dump(datos, sys.stdout, ensure_ascii=False, indent=2)
+        print()
+    elif args.enviar:
+        enviar_reporte(conf, token, datos)
+    else:
+        imprimir_tabla(datos, list(at.VERIFICADORES))
+
+
 # --- línea de comandos ------------------------------------------------------
 
 
@@ -561,6 +1032,18 @@ def crear_parser():
         help=f"archivar el home de las bajas de hace {DIAS_ARCHIVO} días o más",
     )
     p.set_defaults(funcion=archivar)
+
+    p = sub.add_parser(
+        "reporte", help="estado de las prácticas de cada usuario del curso"
+    )
+    salida = p.add_mutually_exclusive_group()
+    salida.add_argument(
+        "--json", action="store_true", help="imprimir el ReporteLabs de la API"
+    )
+    salida.add_argument(
+        "--enviar", action="store_true", help="enviarlo a POST /internal/labs"
+    )
+    p.set_defaults(funcion=reporte)
     return parser
 
 
