@@ -1,10 +1,16 @@
 # Orden: CRB primero (EPEL depende de él), luego EPEL. OpenHPC lo pone el rol
 # slurm: solo hace falta donde corre Slurm.
+# Editando el .repo y no con dnf_config_manager, que consulta los repositorios
+# por red y falla en la 116 sin salida web aunque CRB ya esté activo. En Rocky 9
+# la sección [crb] está en rocky.repo.
 - name: Repositorio CRB activo
-  community.general.dnf_config_manager:
-    name:
-      - crb
-    state: enabled
+  community.general.ini_file:
+    path: /etc/yum.repos.d/rocky.repo
+    section: crb
+    option: enabled
+    value: "1"
+    no_extra_spaces: true
+    create: false
 
 - name: Repositorio EPEL
   ansible.builtin.dnf:
