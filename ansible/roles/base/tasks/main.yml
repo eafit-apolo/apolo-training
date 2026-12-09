@@ -1,6 +1,23 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for roles/base
+
+# Primero que todo: sin salida web, dnf no puede bajar los metadatos de un
+# repositorio sin caché (p. ej. OpenHPC) y cualquier tarea dnf falla, aunque
+# el paquete ya esté instalado. Con skip_if_unavailable, el repositorio caído
+# se salta con un aviso: lo instalado da ok y lo que falte sigue fallando.
+- name: dnf tolera repositorios sin red
+  community.general.ini_file:
+    path: /etc/dnf/dnf.conf
+    section: main
+    option: skip_if_unavailable
+    value: "True"
+    no_extra_spaces: true
+    state: "{{ 'present' if base_dnf_sin_red else 'absent' }}"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Usuarios
   ansible.builtin.import_tasks: usuarios.yml
 

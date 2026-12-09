@@ -11,6 +11,9 @@ base_salida_https: []
 base_internet_hasta: ""
 # S5: salida al 443 sin fecha. Solo para la VM que la necesita siempre (117).
 base_salida_https_permanente: false
+# true en la VM que se queda sin salida web cuando cierra S4: dnf salta los
+# repositorios que no responden en vez de fallar (skip_if_unavailable).
+base_dnf_sin_red: false
 base_reenvio_politica: drop
 # Opciones extra de sshd (nombre: valor), antes del Match de los grupos.
 base_sshd_opciones: {}
