@@ -1,7 +1,8 @@
 # verifier
 
 Verificador `apolo-training`: revisa las siete prácticas del curso de
-inducción en la máquina de práctica. Es un solo archivo,
+inducción en la máquina de práctica y la graduación en el clúster real del
+usuario. Es un solo archivo,
 `apolo_training.py`, que funciona con Python 3.6 o superior y usa solo la
 biblioteca estándar.
 
@@ -13,6 +14,7 @@ apolo-training preparar             # copia el material a ~/apolo-training
 apolo-training verificar memoria    # revisa una práctica
 apolo-training progreso             # las siete prácticas y su estado
 apolo-training eficiencia 1234      # cuánto de lo reservado usó un trabajo
+apolo-training verificar graduacion 1234   # la graduación, en Apolo II o Apolo III
 apolo-training ayuda
 ```
 
@@ -21,7 +23,8 @@ apolo-training ayuda
 (`APOLO_TRAINING_CLUSTER`, P-04): `learning` en `apolo2` y `bigmem` en
 `apolo3`. Sin perfil deja `<partición>` y avisa cuál poner.
 
-`verificar` termina con código 0 si la práctica está aprobada, 1 si está
+`verificar` termina con código 0 si la práctica (o la graduación) está
+aprobada, 1 si está
 pendiente y 2 si hubo un error de uso (práctica que no existe, sacct que no
 responde, material que falta).
 
@@ -53,8 +56,8 @@ dar un resultado falso.
 - **Números repetidos.** En Apolo II el contador de JobID se reinició, así que
   dos trabajos distintos pueden tener el mismo número. Cada trabajo se junta
   con sus pasos en el orden en que los da `sacct`, nunca por número. Para
-  buscar un trabajo por su número (`eficiencia JOBID` y, más adelante, la
-  graduación), `buscar_trabajo()` pide todos los registros con
+  buscar un trabajo por su número (`eficiencia JOBID` y la graduación),
+  `buscar_trabajo()` pide todos los registros con
   `sacct -D -j JOBID -u USUARIO` y se queda con el de envío (`Submit`) más
   reciente. Las fechas se piden con `SLURM_TIME_FORMAT=standard` para poder
   compararlas.
@@ -69,6 +72,38 @@ dar un resultado falso.
 
 `archivos` se puede aprobar con un `cp ida.txt vuelta.txt` en el servidor; se
 aceptó así. Queda como opción futura revisar el registro de SFTP de `sshd`.
+
+## Graduación (V-07)
+
+`apolo-training verificar graduacion JOBID` se corre en el login de Apolo II o
+Apolo III, después de `sbatch -p learning graduacion.sh` (Apolo II) o
+`sbatch -p bigmem graduacion.sh` (Apolo III). `labs/graduacion.sh` es el mismo
+en los dos: trabajo `curso-graduacion`, 2 núcleos, `--mem=1G`, 5 minutos y
+`pi.py paralelo` con `py3-numpy/1.26.4`, unos segundos; la partición va en la
+línea de comandos. Revisa, en este orden, y se detiene en lo primero que falle:
+
+1. **Que sea un clúster real.** Lo dice el archivo `cluster` de la instalación
+   (`apolo2` o `apolo3`, de `verifier/instalar-cluster.sh`). En la VM no
+   existe: aunque la VM tenga `learning`, `bigmem` y `APOLO_TRAINING_CLUSTER`,
+   una graduación ahí no vale, y no se consulta `sacct`.
+2. **Que el trabajo sea del usuario** y de los últimos 30 días:
+   `buscar_trabajo()` con `sacct -D -j JOBID -u USUARIO` (el de otro usuario
+   no aparece) y el envío más reciente si el número se repite.
+3. Que no sea un **fantasma**.
+4. Que se llame **`curso-graduacion`**.
+5. Que **haya terminado** (si está en cola o corriendo, pide esperar).
+6. Que haya corrido en la **partición del curso** de ese clúster (`learning` o
+   `bigmem`); si no, dice con qué `-p` enviarlo.
+7. Que haya terminado en **`COMPLETED`**; si no, dice el estado y el `.out`
+   que hay que mirar.
+
+No mide eficiencia: Apolo III no registra el uso real (P-05). Además del
+resultado, imprime una línea con el JobID, el nombre, el usuario, la
+partición, el estado, la duración y el nombre del clúster en Slurm, y, si se
+aprueba, que se copie todo en Mi progreso. Es lo que el instructor compara con
+el `sacct -D -j JOBID -u USUARIO` que le da el panel. No está entre las siete
+prácticas (`PRACTICAS`, `VERIFICADORES`): no sale en `progreso` ni en el
+reporte de la VM (V-05), porque necesita el JobID y se aprueba en la plataforma.
 
 ## Instalación
 
@@ -108,8 +143,10 @@ python3 -m venv .venv
 
 - `tests/bin/sacct` es un sacct simulado que responde con los trabajos de
   `tests/escenarios/` (todo hecho, solo el fallo de memoria, nada hecho, un
-  clúster como Apolo III, un contador de JobID reiniciado con fantasmas y la
-  salida real de la VM 116, `vm116.json`, tomada en la V-03).
+  clúster como Apolo III, un contador de JobID reiniciado con fantasmas, la
+  salida real de la VM 116, `vm116.json`, tomada en la V-03, y un trabajo de
+  graduación por caso, `graduacion.json`). Con `-u`, las filas que traen
+  `User` solo le salen a ese usuario.
 - `tests/bin/squeue` es un squeue simulado: da los trabajos `RUNNING` y
   `PENDING` del mismo escenario, menos los marcados con `"Fantasma": true`.
 - Cada prueba usa un `HOME` temporal, así que no toca tu carpeta.

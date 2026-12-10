@@ -37,6 +37,14 @@ SIN_PARTICION = "<partición>"
 PATRON_CLAVE = re.compile(r"TRN-[A-Z0-9]{4}-[A-Z0-9]{4}")
 PATRON_CODIGO = re.compile(r"ARC-[0-9A-F]{6}")
 PATRON_JOBID = re.compile(r"^[0-9]+(_[0-9]+)?$")
+# Archivo de la instalación que dice el clúster real (V-06): solo existe en
+# Apolo II y Apolo III. En la VM no está, porque ahí cada usuario tiene su perfil.
+ARCHIVO_CLUSTER = "cluster"
+NOMBRE_CLUSTER = {"apolo2": "Apolo II", "apolo3": "Apolo III"}
+# La graduación (V-07): el mismo graduacion.sh en los dos clústeres, enviado con
+# la partición del curso de cada uno (PARTICION_CURSO, la misma de los
+# laboratorios de la P-04).
+NOMBRE_GRADUACION = "curso-graduacion"
 
 PRACTICAS = (
     "conexion",
@@ -57,6 +65,9 @@ MENSAJES = {
             "  apolo-training preparar             copia el material del curso"
             " a ~/apolo-training\n"
             "  apolo-training verificar PRÁCTICA   revisa una práctica\n"
+            "  apolo-training verificar graduacion JOBID\n"
+            "                                      revisa tu graduación (en tu"
+            " clúster real)\n"
             "  apolo-training progreso             muestra qué prácticas llevas"
             " aprobadas\n"
             "  apolo-training eficiencia JOBID     cuánto de lo reservado usó"
@@ -221,6 +232,57 @@ MENSAJES = {
             " (usó el equivalente a {usados:.1f} de {cpus} núcleos)"
         ),
         "efi_memoria": "Memoria máxima usada: {memoria:.0f} MB (pedida: {pedida})",
+        # graduación (V-07)
+        "grad_jobid_invalido": (
+            "Indica el número del trabajo de graduación, por ejemplo:"
+            " apolo-training verificar graduacion 1234"
+        ),
+        "grad_en_vm": (
+            "La graduación se hace en tu clúster real (Apolo II o Apolo III), no en"
+            " la máquina de práctica. Entra por SSH al login de tu clúster, carga el"
+            " módulo (module load apolo-training) y verifícala allá."
+        ),
+        "grad_no_encontrado": (
+            "No encuentro el trabajo {jobid} entre tus trabajos de los últimos 30"
+            " días en {cluster}. Revisa el número (sale al enviarlo: «Submitted"
+            " batch job …») y que lo enviaste con tu usuario en este clúster."
+        ),
+        "grad_fantasma": (
+            "El historial de Slurm da el trabajo {jobid} como RUNNING, pero Slurm"
+            " ya no lo tiene: es un registro que quedó abierto. Envía la graduación"
+            " de nuevo (sbatch -p {particion} graduacion.sh) y verifica el número"
+            " nuevo."
+        ),
+        "grad_otro_nombre": (
+            "El trabajo {jobid} se llama «{nombre}», no {esperado}. Envía el de la"
+            " graduación: cd ~/apolo-training && sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_espera": (
+            "El trabajo {jobid} todavía está en {estado}. Síguelo con squeue -u $USER"
+            " y, cuando ya no aparezca, verifícalo otra vez."
+        ),
+        "grad_otra_particion": (
+            "El trabajo {jobid} corrió en la partición «{corrio}», y en {cluster} la"
+            " graduación va en {particion}. Envíalo otra vez con:"
+            " sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_no_completado": (
+            "El trabajo {jobid} terminó en {estado}, no en COMPLETED. Mira qué pasó"
+            " en {esperado}-{jobid}.out, corrígelo y envíalo otra vez con:"
+            " sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_ok": (
+            "Tu graduación en {cluster}: el trabajo {jobid} corrió en {particion}"
+            " y terminó bien."
+        ),
+        "grad_resumen": (
+            "Trabajo {jobid} | {nombre} | usuario {usuario} | partición {corrio}"
+            " | {estado} | duración {duracion} | clúster en Slurm: {slurm}"
+        ),
+        "grad_enviar": (
+            "Copia el JobID y estas líneas en Mi progreso de la plataforma: un"
+            " instructor revisará tu graduación."
+        ),
     },
     "en": {
         "ayuda": (
@@ -231,6 +293,9 @@ MENSAJES = {
             "  apolo-training preparar             copies the course material"
             " to ~/apolo-training\n"
             "  apolo-training verificar PRACTICE   checks one practice task\n"
+            "  apolo-training verificar graduacion JOBID\n"
+            "                                      checks your graduation (on"
+            " your real cluster)\n"
             "  apolo-training progreso             shows which practice tasks"
             " you have passed\n"
             "  apolo-training eficiencia JOBID     how much of its reservation"
@@ -388,6 +453,55 @@ MENSAJES = {
             " (it used the equivalent of {usados:.1f} of {cpus} cores)"
         ),
         "efi_memoria": "Peak memory used: {memoria:.0f} MB (requested: {pedida})",
+        "grad_jobid_invalido": (
+            "Give the number of your graduation job, for example:"
+            " apolo-training verificar graduacion 1234"
+        ),
+        "grad_en_vm": (
+            "The graduation is done on your real cluster (Apolo II or Apolo III),"
+            " not on the practice machine. Log in to your cluster's login node over"
+            " SSH, load the module (module load apolo-training) and check it there."
+        ),
+        "grad_no_encontrado": (
+            "Job {jobid} was not found among your jobs of the last 30 days on"
+            " {cluster}. Check the number (sbatch prints it: «Submitted batch job"
+            " …») and that you submitted it with your user on this cluster."
+        ),
+        "grad_fantasma": (
+            "Slurm's history shows job {jobid} as RUNNING, but Slurm no longer has"
+            " it: it is a record that was left open. Submit the graduation again"
+            " (sbatch -p {particion} graduacion.sh) and check the new number."
+        ),
+        "grad_otro_nombre": (
+            "Job {jobid} is named «{nombre}», not {esperado}. Submit the graduation"
+            " job: cd ~/apolo-training && sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_espera": (
+            "Job {jobid} is still {estado}. Follow it with squeue -u $USER and,"
+            " once it is gone, check it again."
+        ),
+        "grad_otra_particion": (
+            "Job {jobid} ran in the «{corrio}» partition, and on {cluster} the"
+            " graduation goes in {particion}. Submit it again with:"
+            " sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_no_completado": (
+            "Job {jobid} ended in {estado}, not COMPLETED. See what happened in"
+            " {esperado}-{jobid}.out, fix it and submit it again with:"
+            " sbatch -p {particion} graduacion.sh"
+        ),
+        "grad_ok": (
+            "Your graduation on {cluster}: job {jobid} ran in {particion}"
+            " and finished well."
+        ),
+        "grad_resumen": (
+            "Job {jobid} | {nombre} | user {usuario} | partition {corrio}"
+            " | {estado} | duration {duracion} | Slurm cluster: {slurm}"
+        ),
+        "grad_enviar": (
+            "Copy the JobID and these lines into My progress on the platform: an"
+            " instructor will review your graduation."
+        ),
     },
 }
 
@@ -450,6 +564,22 @@ class Contexto:
     @property
     def apolo3(self):
         return self.cluster == "apolo3"
+
+    @property
+    def cluster_real(self):
+        """apolo2 o apolo3 si la instalación es la de un clúster real, o None.
+
+        Lo dice el archivo cluster que deja la V-06 en Apolo II y Apolo III
+        (verifier/instalar-cluster.sh). En la VM no existe, aunque la VM tenga
+        APOLO_TRAINING_CLUSTER (el perfil) y también las particiones learning y
+        bigmem: por eso la graduación no se fía de la variable.
+        """
+        try:
+            with open(os.path.join(self.base, ARCHIVO_CLUSTER), encoding="utf-8") as f:
+                valor = f.readline().strip().lower()
+        except OSError:
+            return None
+        return valor if valor in CLUSTERS else None
 
     @property
     def material(self):
@@ -914,6 +1044,87 @@ def reporte_eficiencia(ctx, idioma, jobid):
     return 0
 
 
+# --- graduación (V-07) ---------------------------------------------------
+
+
+CAMPOS_GRADUACION = ("JobID", "JobName", "State", "Partition", "Elapsed", "Cluster")
+# Estados en que el trabajo todavía no terminó.
+SIN_TERMINAR = (
+    "PENDING",
+    "CONFIGURING",
+    "RUNNING",
+    "COMPLETING",
+    "SUSPENDED",
+    "REQUEUED",
+    "RESIZING",
+    "STOPPED",
+)
+
+
+def verificar_graduacion(ctx, jobid):
+    """La graduación: el trabajo JOBID en el clúster real del usuario.
+
+    Aprueba si la instalación es la de un clúster real, el trabajo es del
+    usuario (sacct -u), se llama curso-graduacion, corrió en la partición del
+    curso de ese clúster y terminó en COMPLETED. No mide eficiencia: Apolo III
+    no registra el uso real (P-05). Devuelve (aprobada, clave, parámetros,
+    resumen); resumen son los parámetros de la línea para el instructor, o None
+    si no se encontró el trabajo.
+    """
+    cluster = ctx.cluster_real
+    if cluster is None:
+        return False, "grad_en_vm", {}, None
+    params = {
+        "jobid": jobid,
+        "cluster": NOMBRE_CLUSTER[cluster],
+        "particion": PARTICION_CURSO[cluster],
+        "esperado": NOMBRE_GRADUACION,
+    }
+    encontrado = buscar_trabajo(ctx, jobid, CAMPOS_GRADUACION)
+    if encontrado is None:
+        return False, "grad_no_encontrado", params, None
+    trabajo, _ = encontrado
+    estado = primer_estado(trabajo.get("State", ""))
+    params.update(
+        nombre=trabajo.get("JobName", ""),
+        corrio=trabajo.get("Partition", ""),
+        estado=estado,
+    )
+    resumen = {
+        "jobid": jobid,
+        "nombre": params["nombre"],
+        "usuario": ctx.usuario,
+        "corrio": params["corrio"],
+        "estado": trabajo.get("State", ""),
+        "duracion": trabajo.get("Elapsed", ""),
+        "slurm": trabajo.get("Cluster", ""),
+    }
+    if trabajo["fantasma"]:
+        return False, "grad_fantasma", params, resumen
+    if params["nombre"] != NOMBRE_GRADUACION:
+        return False, "grad_otro_nombre", params, resumen
+    if estado in SIN_TERMINAR:
+        return False, "grad_espera", params, resumen
+    if params["corrio"] != params["particion"]:
+        return False, "grad_otra_particion", params, resumen
+    if estado != "COMPLETED":
+        return False, "grad_no_completado", params, resumen
+    return True, "grad_ok", params, resumen
+
+
+def reporte_graduacion(ctx, idioma, jobid):
+    """Lo que el usuario pega en Mi progreso: el resultado y una línea con los
+    datos del trabajo, para que el instructor la compare con su sacct."""
+    ok, clave, params, resumen = verificar_graduacion(ctx, jobid)
+    etiqueta = texto(idioma, "aprobado" if ok else "pendiente")
+    print(etiqueta + " " + texto(idioma, clave, **params))
+    if resumen is not None:
+        print(texto(idioma, "grad_resumen", **resumen))
+    if ok:
+        print(texto(idioma, "grad_enviar"))
+    return 0 if ok else 1
+
+
 # --- Línea de comandos ---------------------------------------------------
 
 
@@ -955,6 +1166,12 @@ def ejecutar(args, idioma, ctx):
     if comando == "verificar":
         if not resto:
             raise ErrorUso("falta_practica", practicas=lista)
+        if resto[0] == "graduacion":
+            # No es una de las siete prácticas: necesita el JobID, se hace en el
+            # clúster real y el reporte de la VM (V-05) no la recorre.
+            if len(resto) != 2 or not PATRON_JOBID.match(resto[1]):
+                raise ErrorUso("grad_jobid_invalido")
+            return reporte_graduacion(ctx, idioma, resto[1])
         if resto[0] not in VERIFICADORES or len(resto) > 1:
             raise ErrorUso(
                 "practica_desconocida", practica=" ".join(resto), practicas=lista

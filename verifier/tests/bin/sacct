@@ -7,6 +7,8 @@ como `sacct -n -P` con los campos de -o, filtrando por --name o -j. Los pasos
 Con -j y sin -D, como el sacct real, de cada número solo devuelve el trabajo
 de envío (Submit) más reciente; con -D, todos (V-09). -j de un arreglo trae
 también sus tareas.
+Con -u, si una fila del escenario trae "User", solo da las de ese usuario
+(las que no lo traen son de cualquiera, como en los escenarios de antes).
 Si SACCT_LOG está definida, anota ahí cada llamada; con SACCT_CODIGO termina
 con ese código de error.
 """
@@ -25,7 +27,7 @@ if os.environ.get("SACCT_CODIGO"):
 with open(os.environ["SACCT_ESCENARIO"]) as f:
     filas = json.load(f)
 
-campos, nombres, jobid, duplicados = [], None, None, False
+campos, nombres, jobid, duplicados, usuario = [], None, None, False, None
 i = 0
 while i < len(args):
     a = args[i]
@@ -39,7 +41,10 @@ while i < len(args):
         duplicados = True
     elif a.startswith("--name="):
         nombres = a.split("=", 1)[1].split(",")
-    elif a in ("-u", "-S", "-E"):
+    elif a == "-u":
+        usuario = args[i + 1]
+        i += 1
+    elif a in ("-S", "-E"):
         i += 1
     i += 1
 
@@ -56,6 +61,8 @@ for f in filas:
             g.append(f)
             break
 
+if usuario is not None:
+    grupos = [g for g in grupos if g[0].get("User", usuario) == usuario]
 if jobid is not None:
     # Como el sacct real, -j de un arreglo trae también sus tareas (1234_5).
     grupos = [

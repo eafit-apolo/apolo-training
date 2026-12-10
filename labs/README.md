@@ -12,6 +12,7 @@ las de la graduación (`docs/perfiles.md`). Sin perfil, queda `<partición>` y
 | `terminal/`            | `terminal`                                  | Busca la clave `TRN-…` en `datos/` con `cd`, `ls`, `cat` y `grep`, y la guarda en `respuesta.txt`. |
 | `archivos/`            | `archivos`                                  | Descarga `ida.txt`, le cambia el nombre a `vuelta.txt` y lo sube.                                  |
 | `pi.py`, `curso.sh.j2` | `modulos`, `memoria`, `nucleos`, `paralelo` | Edita `curso.sh` y lo envía con `sbatch`.                                                          |
+| `graduacion.sh`        | graduación (V-07), en su clúster real       | Lo envía sin editarlo con `sbatch -p learning` (Apolo II) o `sbatch -p bigmem` (Apolo III).        |
 
 ## Reglas para quien cambie el material
 
@@ -21,6 +22,9 @@ las de la graduación (`docs/perfiles.md`). Sin perfil, queda `<partición>` y
 - No se agrega `curso.sh`: se edita `curso.sh.j2`. No es Jinja: `preparar` solo
   reemplaza `{{ particion }}`, así que no lleva otras variables ni bloques. El
   `module load` es igual en los dos perfiles (`docs/perfiles.md`).
+- `graduacion.sh` no lleva `#SBATCH --partition`: la partición va en la línea
+  de comandos para que el mismo script sirva en Apolo II y Apolo III. Su
+  `--job-name` es el que busca el verificador (`curso-graduacion`).
 - Nada de IPs, hosts internos ni datos reales de usuarios (el repositorio será
   público).
 

@@ -95,8 +95,11 @@ clúster real (`m07/graduacion`, V-07). Particiones decididas en el PR #15:
 2 núcleos, `--mem=1G`, un `--time` de pocos minutos (en Apolo II el tiempo por
 defecto es `00:00:00`) y `pi.py` con numpy. La partición va en la línea de
 comandos, no en el script, y no se fija nodo: Slurm lo escoge. El verificador
-aprueba si el trabajo corrió en la partición de esta tabla para el clúster del
-usuario, que lee de `APOLO_TRAINING_CLUSTER`.
+aprueba si el trabajo corrió en la partición de esta tabla para el clúster
+donde se corre, que lee del archivo `cluster` de la instalación (V-06), no de
+`APOLO_TRAINING_CLUSTER`: la VM también tiene la variable y las dos
+particiones, y una graduación ahí no vale. Detalle en `verifier/README.md`,
+«Graduación (V-07)».
 
 ## Archivo de perfil y variables
 
@@ -105,11 +108,11 @@ usuario, que lee de `APOLO_TRAINING_CLUSTER`.
 | Perfil del usuario | `/etc/apolo-training/usuarios/<usuario>`: una línea, `apolo2` o `apolo3`; dueño `root`, modo 644 | `apolo-training-admin alta` (V-04) | `/etc/profile.d/apolo-training.sh` |
 | Script de entrada  | `/etc/profile.d/apolo-training.sh`                                                               | Rol `profiles` de Ansible (P-03)   | Cada sesión de shell               |
 
-| Variable                 | Valor                     | Quién la pone                                                                                                                                           | Para qué                                                                                                 |
-| ------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `APOLO_TRAINING_CLUSTER` | `apolo2` o `apolo3`       | En la VM, `apolo-training.sh`; en Apolo II y Apolo III, el modulefile `apolo-training/1.0` que instala la V-06 en cada clúster (el de la VM no la pone) | Partición de la graduación y mensajes de Apolo III del verificador (P-05); laboratorio por perfil (P-04) |
-| `APOLO_TRAINING`         | Carpeta de instalación    | Modulefile `apolo-training/1.0` (V-06): `/opt/ohpc/pub/apps/apolo-training/1.0`                                                                         | El verificador encuentra `labs/`                                                                         |
-| `APOLO_TRAINING_LANG`    | `es` (por defecto) o `en` | El usuario (ya existe)                                                                                                                                  | Idioma del verificador (el mensaje de bienvenida va siempre en inglés)                                   |
+| Variable                 | Valor                     | Quién la pone                                                                                                                                           | Para qué                                                                                                                              |
+| ------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `APOLO_TRAINING_CLUSTER` | `apolo2` o `apolo3`       | En la VM, `apolo-training.sh`; en Apolo II y Apolo III, el modulefile `apolo-training/1.0` que instala la V-06 en cada clúster (el de la VM no la pone) | Mensajes de Apolo III del verificador (P-05); laboratorio por perfil (P-04). La graduación usa el archivo `cluster` de la instalación |
+| `APOLO_TRAINING`         | Carpeta de instalación    | Modulefile `apolo-training/1.0` (V-06): `/opt/ohpc/pub/apps/apolo-training/1.0`                                                                         | El verificador encuentra `labs/`                                                                                                      |
+| `APOLO_TRAINING_LANG`    | `es` (por defecto) o `en` | El usuario (ya existe)                                                                                                                                  | Idioma del verificador (el mensaje de bienvenida va siempre en inglés)                                                                |
 
 - **Prompt:** `[\u@\h \W (apolo3)]\$ `, el de Rocky con el perfil al final; por
   ejemplo, `[ana@apolo-training ~ (apolo3)]$`.
