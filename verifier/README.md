@@ -67,14 +67,29 @@ aceptó así. Queda como opción futura revisar el registro de SFTP de `sshd`.
 
 ## Instalación
 
-La hace el despliegue (V-06). En la carpeta de instalación
-(`<ruta>/apolo-training/1.0`) quedan:
+La misma ruta en la VM de práctica, Apolo II y Apolo III (V-06), todo de root:
 
-- `bin/apolo-training`: copia de `apolo_training.py` con permisos 755.
-- `labs/`: copia de la carpeta `labs/` del repo.
+| Ruta                                                       | Qué es                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `/opt/ohpc/pub/apps/apolo-training/1.0/bin/apolo-training` | Copia de `apolo_training.py`, 755                            |
+| `/opt/ohpc/pub/apps/apolo-training/1.0/labs/`              | Copia de `labs/`, 644 (carpetas 755)                         |
+| `/opt/ohpc/pub/apps/apolo-training/1.0/cluster`            | Solo en Apolo II y Apolo III: `apolo2` o `apolo3`            |
+| `/opt/ohpc/pub/modulefiles/apolo-training/1.0.lua`         | `modulefiles/apolo-training/1.0.lua`; se ve sin `module use` |
 
-El modulefile (`modulefiles/apolo-training/1.0.lua`) agrega `bin/` al `PATH`
-y define `APOLO_TRAINING` con esa carpeta. Sin la variable, el verificador
+- **VM de práctica (116):** el rol `verificador` de Ansible (`site.yml`). Ahí
+  no hay archivo `cluster`: cada usuario tiene su perfil y
+  `APOLO_TRAINING_CLUSTER` la pone `/etc/profile.d/apolo-training.sh` (P-03).
+  `apolo-training-admin` (altas y reporte) importa este mismo verificador.
+- **Apolo II y Apolo III:** `verifier/instalar-cluster.sh apolo2|apolo3`, como
+  root, desde una copia del repo, en el nodo donde se puede escribir
+  `/opt/ohpc/pub`. Con `--simular` solo muestra los comandos (para que los
+  revise la coordinación). No usa dnf ni toca nada fuera de esas dos carpetas,
+  y se puede repetir.
+
+El modulefile agrega `bin/` al `PATH`, define `APOLO_TRAINING` con la carpeta
+de instalación y, si existe el archivo `cluster`, `APOLO_TRAINING_CLUSTER`.
+Para actualizar, se repite la instalación; ni el rol ni el script borran de
+`labs/` lo que se quite del repo. Sin `APOLO_TRAINING`, el verificador
 busca `labs/` junto a su propia carpeta, así que en el repo funciona con
 `python3 verifier/apolo_training.py`.
 
