@@ -34,6 +34,12 @@
     mode: "0644"
     directory_mode: "0755"
 
+# Antes de la P-04, curso.sh se instalaba tal cual; ahora sale de curso.sh.j2.
+- name: Sin el curso.sh de antes de la plantilla
+  ansible.builtin.file:
+    path: "{{ verificador_base }}/labs/curso.sh"
+    state: absent
+
 - name: Clúster de la instalación
   ansible.builtin.copy:
     content: "{{ verificador_cluster }}\n"

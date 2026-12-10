@@ -16,7 +16,13 @@ sys.path.insert(0, VERIFIER)
 import apolo_training
 
 # Variables del sistema que no deben influir en las pruebas
-QUITAR = ("SSH_CONNECTION", "SSH_CLIENT", "APOLO_TRAINING_LANG", "APOLO_TRAINING")
+QUITAR = (
+    "SSH_CONNECTION",
+    "SSH_CLIENT",
+    "APOLO_TRAINING_LANG",
+    "APOLO_TRAINING",
+    "APOLO_TRAINING_CLUSTER",
+)
 
 
 @pytest.fixture

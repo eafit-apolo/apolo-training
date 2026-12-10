@@ -289,8 +289,8 @@ Primero, los estados de la cola:
 
 Ahora, el laboratorio de memoria:
 
-5. Abre `curso.sh` con `nano curso.sh` y cambia tres cosas:
-   - La partición: `#SBATCH --partition=<partición>`, con la de arriba.
+5. Abre `curso.sh` con `nano curso.sh`. La partición ya es la de arriba;
+   cambia dos cosas:
    - El nombre: `#SBATCH --job-name=curso-memoria`. Deja `--mem=1G`.
    - La última línea, para que el programa use unos 1,7 GB:
      `python3 pi.py simple 100000000`.
@@ -323,8 +323,8 @@ Ahora, el laboratorio de memoria:
 
 - **`invalid partition specified: <partición>`:** la partición no existe en tu
   clúster o la escribiste mal. Revisa los nombres con `sinfo`. Si dice
-  `<particion-curso>`, falta cambiar la línea `#SBATCH --partition` de
-  `curso.sh` (paso 5).
+  `<partición>`, tu `curso.sh` quedó sin la partición: cámbiala en la línea
+  `#SBATCH --partition` por la de arriba.
 - **`No partition specified or system default partition`:** tu script no dice
   la partición, y en Apolo III es obligatoria. Agrega
   `#SBATCH --partition=<partición>`.

@@ -32,6 +32,53 @@ def test_preparar_copia_el_material(correr, home):
     assert not os.path.exists(os.path.join(carpeta, "README.md"))
 
 
+def test_preparar_curso_sh_con_la_particion_del_perfil(correr, home):
+    """P-04: curso.sh sale de curso.sh.j2 con la partición de la graduación."""
+    curso = os.path.join(home, "apolo-training", "curso.sh")
+    for cluster, particion in (("apolo2", "learning"), ("apolo3", "bigmem")):
+        shutil.rmtree(os.path.join(home, "apolo-training"), ignore_errors=True)
+        r = correr("preparar", APOLO_TRAINING_CLUSTER=cluster)
+        assert r.codigo == 0
+        texto = leer(curso)
+        assert f"#SBATCH --partition={particion}\n" in texto
+        assert "{{" not in texto
+        assert "partición" not in r.salida
+    assert not os.path.exists(curso + ".j2")
+
+
+def test_preparar_sin_perfil_avisa(correr, home):
+    r = correr("preparar")
+    assert r.codigo == 0
+    curso = os.path.join(home, "apolo-training", "curso.sh")
+    assert "#SBATCH --partition=<partición>\n" in leer(curso)
+    assert "learning (Apolo II) o bigmem (Apolo III)" in r.salida
+
+    # Si ya tiene curso.sh, no lo toca ni vuelve a avisar.
+    r = correr("preparar", APOLO_TRAINING_CLUSTER="apolo3")
+    assert "partición" not in r.salida
+    assert "<partición>" in leer(curso)
+
+
+def test_preparar_ignora_un_curso_sh_viejo_en_el_material(correr, home, tmp_path):
+    """Una instalación anterior a la P-04 pudo dejar labs/curso.sh suelto."""
+    base = tmp_path / "instalacion"
+    shutil.copytree(os.path.join(REPO, "labs"), str(base / "labs"))
+    escribir(str(base / "labs" / "curso.sh"), "#SBATCH --partition=<particion-curso>\n")
+    correr("preparar", APOLO_TRAINING=str(base), APOLO_TRAINING_CLUSTER="apolo3")
+    curso = leer(os.path.join(home, "apolo-training", "curso.sh"))
+    assert "#SBATCH --partition=bigmem\n" in curso
+
+
+def test_preparar_restaura_curso_sh_con_el_perfil(correr, home):
+    correr("preparar", APOLO_TRAINING_CLUSTER="apolo2")
+    curso = os.path.join(home, "apolo-training", "curso.sh")
+    os.remove(curso)
+    r = correr("preparar", APOLO_TRAINING_CLUSTER="apolo2")
+    assert "Restauré 1 archivo(s)" in r.salida
+    assert "--partition=learning" in leer(curso)
+    assert os.access(curso, os.X_OK)
+
+
 def test_preparar_genera_un_codigo_por_usuario(correr, home):
     correr("preparar")
     ida = leer(os.path.join(home, "apolo-training", "archivos", "ida.txt"))

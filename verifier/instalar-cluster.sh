@@ -52,6 +52,8 @@ hacer install -d -o root -g root -m 0755 "$BASE/bin" "$BASE/labs" "$MODULEFILES/
 hacer install -o root -g root -m 0755 "$REPO/verifier/apolo_training.py" "$BASE/bin/apolo-training"
 # Material de solo lectura: apolo-training preparar lo copia al home.
 hacer cp -R "$REPO/labs/." "$BASE/labs/"
+# Antes de la P-04, curso.sh se instalaba tal cual; ahora sale de curso.sh.j2.
+hacer rm -f "$BASE/labs/curso.sh"
 hacer chown -R root:root "$BASE/labs"
 hacer find "$BASE/labs" -type d -exec chmod 0755 {} +
 hacer find "$BASE/labs" -type f -exec chmod 0644 {} +

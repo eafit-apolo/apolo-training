@@ -27,6 +27,13 @@ VARIABLE_CLUSTER = "APOLO_TRAINING_CLUSTER"
 CLUSTERS = ("apolo2", "apolo3")
 CARPETA = "apolo-training"
 NO_COPIAR = ("README.md",)  # documentación del repositorio, no del curso
+# Plantillas del material: preparar las escribe con el nombre de la derecha y
+# los valores del perfil (P-04). Sin Jinja: solo se reemplaza {{ particion }}.
+PLANTILLAS = {"curso.sh.j2": "curso.sh"}
+# Partición de los laboratorios: la de la graduación de cada clúster
+# (docs/perfiles.md). En la VM, el usuario ve las de su perfil (P-02).
+PARTICION_CURSO = {"apolo2": "learning", "apolo3": "bigmem"}
+SIN_PARTICION = "<partición>"
 PATRON_CLAVE = re.compile(r"TRN-[A-Z0-9]{4}-[A-Z0-9]{4}")
 PATRON_CODIGO = re.compile(r"ARC-[0-9A-F]{6}")
 PATRON_JOBID = re.compile(r"^[0-9]+(_[0-9]+)?$")
@@ -104,6 +111,11 @@ MENSAJES = {
         ),
         "preparar_existe": "Ya tenías el material en {destino}; no toqué tus archivos.",
         "preparar_ida": "Generé {ida} con tu código para la práctica de archivos.",
+        "preparar_sin_perfil": (
+            "No sé cuál es tu clúster, así que {curso} quedó con"
+            " --partition=<partición>. Cámbiala por learning (Apolo II) o"
+            " bigmem (Apolo III), o avísale al equipo de Apolo."
+        ),
         # conexion
         "conexion_ok": "Estás conectado por SSH a la máquina de práctica.",
         "conexion_no": (
@@ -273,6 +285,11 @@ MENSAJES = {
             "You already had the material in {destino}; your files were not touched."
         ),
         "preparar_ida": "Created {ida} with your code for the file transfer task.",
+        "preparar_sin_perfil": (
+            "Your cluster is unknown, so {curso} has --partition=<partición>."
+            " Change it to learning (Apolo II) or bigmem (Apolo III), or tell"
+            " the Apolo team."
+        ),
         "conexion_ok": "You are connected to the practice machine over SSH.",
         "conexion_no": (
             "No SSH session found. Connect with ssh (or from the platform's"
@@ -758,9 +775,13 @@ VERIFICADORES = {
 # --- preparar ------------------------------------------------------------
 
 
-def copiar_faltantes(origen, destino):
-    """Copia el material sin sobrescribir lo que el usuario ya tiene."""
-    copiados = 0
+def copiar_faltantes(origen, destino, valores):
+    """Copia el material sin sobrescribir lo que el usuario ya tiene.
+
+    Las PLANTILLAS de la raíz se escriben con su nombre final y los valores
+    del perfil. Devuelve las rutas que escribió.
+    """
+    escritos = []
     for raiz, _, archivos in os.walk(origen):
         relativa = os.path.relpath(raiz, origen)
         carpeta = os.path.normpath(os.path.join(destino, relativa))
@@ -769,31 +790,52 @@ def copiar_faltantes(origen, destino):
         for nombre in archivos:
             if relativa == "." and nombre in NO_COPIAR:
                 continue
-            final = os.path.join(carpeta, nombre)
+            # Un curso.sh suelto en el material (de una instalación anterior a
+            # la plantilla) no se copia: ganaría a curso.sh.j2.
+            if relativa == "." and nombre in PLANTILLAS.values():
+                continue
+            plantilla = relativa == "." and nombre in PLANTILLAS
+            final = os.path.join(carpeta, PLANTILLAS[nombre] if plantilla else nombre)
             if os.path.lexists(final):
                 continue
-            # copyfile no copia permisos: los archivos quedan editables para el
-            # usuario aunque el material instalado sea de solo lectura.
-            shutil.copyfile(os.path.join(raiz, nombre), final)
-            if nombre.endswith(".sh"):
+            if plantilla:
+                with open(os.path.join(raiz, nombre), encoding="utf-8") as f:
+                    texto = f.read()
+                for clave, valor in valores.items():
+                    texto = texto.replace("{{ " + clave + " }}", valor)
+                with open(final, "w", encoding="utf-8") as f:
+                    f.write(texto)
+            else:
+                # copyfile no copia permisos: los archivos quedan editables para
+                # el usuario aunque el material instalado sea de solo lectura.
+                shutil.copyfile(os.path.join(raiz, nombre), final)
+            if final.endswith(".sh"):
                 os.chmod(final, 0o755)
-            copiados += 1
-    return copiados
+            escritos.append(final)
+    return escritos
 
 
 def preparar(ctx):
-    """Deja el material en ~/apolo-training y genera ida.txt. Devuelve mensajes."""
+    """Deja el material en ~/apolo-training y genera ida.txt. Devuelve mensajes.
+
+    curso.sh sale de curso.sh.j2 con la partición del perfil (P-04).
+    """
     if not os.path.isdir(ctx.material):
         raise ErrorUso("material_no_existe", ruta=ctx.material)
     existia = os.path.isdir(ctx.carpeta)
-    copiados = copiar_faltantes(ctx.material, ctx.carpeta)
+    particion = PARTICION_CURSO.get(ctx.cluster, SIN_PARTICION)
+    escritos = copiar_faltantes(ctx.material, ctx.carpeta, {"particion": particion})
     destino = ctx.corta(ctx.carpeta)
     if not existia:
         mensajes = [("preparar_ok", {"destino": destino})]
-    elif copiados:
-        mensajes = [("preparar_restaurado", {"n": copiados, "destino": destino})]
+    elif escritos:
+        mensajes = [("preparar_restaurado", {"n": len(escritos), "destino": destino})]
     else:
         mensajes = [("preparar_existe", {"destino": destino})]
+
+    curso = os.path.join(ctx.carpeta, "curso.sh")
+    if ctx.cluster is None and curso in escritos:
+        mensajes.append(("preparar_sin_perfil", {"curso": ctx.corta(curso)}))
 
     ida = os.path.join(ctx.carpeta, "archivos", "ida.txt")
     if not os.path.exists(ida):
