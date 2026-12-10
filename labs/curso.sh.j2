@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=curso-modulos         # cambia el nombre en cada laboratorio
-#SBATCH --partition=<particion-curso>    # partición de práctica de tu clúster
+#SBATCH --partition={{ particion }}
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1                # laboratorios de núcleos y paralelo: 4

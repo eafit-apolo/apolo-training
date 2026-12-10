@@ -16,6 +16,11 @@ apolo-training eficiencia 1234      # cuánto de lo reservado usó un trabajo
 apolo-training ayuda
 ```
 
+`preparar` no sobrescribe lo que el usuario ya tiene: solo copia lo que falta.
+`curso.sh` lo escribe desde `labs/curso.sh.j2` con la partición del perfil
+(`APOLO_TRAINING_CLUSTER`, P-04): `learning` en `apolo2` y `bigmem` en
+`apolo3`. Sin perfil deja `<partición>` y avisa cuál poner.
+
 `verificar` termina con código 0 si la práctica está aprobada, 1 si está
 pendiente y 2 si hubo un error de uso (práctica que no existe, sacct que no
 responde, material que falta).

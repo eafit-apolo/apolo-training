@@ -178,9 +178,9 @@ En la VM de práctica (`apolo-training.apolo.eafit.edu.co`), dentro de
    module list
    ```
 
-2. Abre `curso.sh` con `nano curso.sh` y cambia la línea de la partición por
-   `#SBATCH --partition=<partición>`, con la de arriba. Deja el resto como
-   está y guarda.
+2. Abre `curso.sh` con `nano curso.sh` y mira la línea
+   `#SBATCH --partition=`: ya trae la partición de arriba. Si en su lugar dice
+   `<partición>`, cámbiala por la de arriba y guarda. Deja el resto como está.
 3. Envía el trabajo:
 
    ```bash
@@ -229,8 +229,9 @@ En la VM de práctica (`apolo-training.apolo.eafit.edu.co`), dentro de
   `py3-numpy` cargado en la terminal y el trabajo lo heredó. Justo por eso
   `module load` va en el script. La práctica igual queda aprobada; si quieres
   verlo fallar, haz `module unload py3-numpy` y envíalo de nuevo.
-- **`sbatch: error: invalid partition specified`:** falta el paso 2, o la
-  partición está mal escrita. Revisa los nombres con `sinfo`.
+- **`sbatch: error: invalid partition specified`:** la línea
+  `#SBATCH --partition=` no tiene la partición de arriba (paso 2) o está mal
+  escrita. Revisa los nombres con `sinfo`.
 - **El trabajo terminó en `FAILED` después de descomentar la línea:** mira el
   `.out`. Si trae el error de Lmod de arriba, quedó un `#` o una letra de más
   en la línea `module load`.

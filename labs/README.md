@@ -2,19 +2,25 @@
 
 Material de las prácticas del curso. `apolo-training preparar` copia esta
 carpeta (menos este README) a `~/apolo-training` de cada usuario y genera
-`archivos/ida.txt` con un código propio.
+`archivos/ida.txt` con un código propio. `curso.sh` sale de `curso.sh.j2` con
+la partición del perfil (P-04): `learning` en `apolo2` y `bigmem` en `apolo3`,
+las de la graduación (`docs/perfiles.md`). Sin perfil, queda `<partición>` y
+`preparar` le dice al usuario cuál poner.
 
-| Ruta                | Práctica                                    | Qué hace el usuario                                                                                |
-| ------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `terminal/`         | `terminal`                                  | Busca la clave `TRN-…` en `datos/` con `cd`, `ls`, `cat` y `grep`, y la guarda en `respuesta.txt`. |
-| `archivos/`         | `archivos`                                  | Descarga `ida.txt`, le cambia el nombre a `vuelta.txt` y lo sube.                                  |
-| `pi.py`, `curso.sh` | `modulos`, `memoria`, `nucleos`, `paralelo` | Edita `curso.sh` y lo envía con `sbatch`.                                                          |
+| Ruta                   | Práctica                                    | Qué hace el usuario                                                                                |
+| ---------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `terminal/`            | `terminal`                                  | Busca la clave `TRN-…` en `datos/` con `cd`, `ls`, `cat` y `grep`, y la guarda en `respuesta.txt`. |
+| `archivos/`            | `archivos`                                  | Descarga `ida.txt`, le cambia el nombre a `vuelta.txt` y lo sube.                                  |
+| `pi.py`, `curso.sh.j2` | `modulos`, `memoria`, `nucleos`, `paralelo` | Edita `curso.sh` y lo envía con `sbatch`.                                                          |
 
 ## Reglas para quien cambie el material
 
 - En `terminal/datos/` debe haber **exactamente una** clave con el formato
   `TRN-XXXX-XXXX`: el verificador la toma de aquí y las pruebas lo comprueban.
 - No se agrega `archivos/ida.txt`: lo genera `preparar` para cada usuario.
+- No se agrega `curso.sh`: se edita `curso.sh.j2`. No es Jinja: `preparar` solo
+  reemplaza `{{ particion }}`, así que no lleva otras variables ni bloques. El
+  `module load` es igual en los dos perfiles (`docs/perfiles.md`).
 - Nada de IPs, hosts internos ni datos reales de usuarios (el repositorio será
   público).
 
@@ -45,10 +51,3 @@ el verificador del repositorio. Las siete prácticas dieron `[APROBADO]`.
   los envían a la vez, corren de uno en uno y los demás esperan en `PD`.
 - La tercera copia de un trabajo queda en `PD` con `(QOSMaxJobsPerUserLimit)`:
   la QOS deja dos a la vez por usuario (módulo 5).
-
-## Pendiente
-
-- `curso.sh` todavía tiene el marcador de la partición de práctica
-  (`<particion-curso>`): lo reemplaza la P-04 con la de cada perfil. La línea
-  del módulo con numpy ya es `py3-numpy/1.26.4` (I-07), comentada: el
-  laboratorio de módulos pide descomentarla.

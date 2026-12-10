@@ -136,8 +136,10 @@ usuario, que lee de `APOLO_TRAINING_CLUSTER`.
 - Slurm: la misma versión, cgroups, registro de uso y QOS `curso` (I-08).
 - El verificador `apolo-training` y las siete prácticas.
 - Los módulos: `gnu14` + `openmpi5` al entrar, `py3-numpy` y `apolo-training`.
-- `pi.py`. En `curso.sh` solo cambia la partición (P-04): `module load` es el
-  mismo en la VM y en los dos clústeres.
+- `pi.py`. En `curso.sh` solo cambia la partición, que pone
+  `apolo-training preparar` desde `labs/curso.sh.j2` (P-04): `learning` en
+  `apolo2` y `bigmem` en `apolo3`. `module load` es el mismo en la VM y en los
+  dos clústeres.
 - El nombre de la máquina (`hostname`) y la práctica de VS Code.
 
 ## Dónde se explica lo que no se imita
@@ -233,7 +235,6 @@ clúster, así que sus mensajes de Apolo III dejan de salir solos.
 | Falta                                                      | Afecta                       | Lo resuelve |
 | ---------------------------------------------------------- | ---------------------------- | ----------- |
 | Que el Slurm de la VM tenga el plugin `job_submit/lua`     | Partición por defecto (P-02) | Byron       |
-| Nombre del módulo de Python con numpy                      | P-04, V-03                   | I-07        |
 | Qué límite real recibe un trabajo sin `--time` en Apolo II | `m05/trabajos`               | A-04        |
 | Si `/scratch/<usuario>` se crea solo en Apolo III          | `m03/archivos`               | A-04        |
 
