@@ -1,0 +1,418 @@
+[
+  {
+    "JobID": "601",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "601.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "601.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "602",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "bigmem",
+    "Elapsed": "00:00:04",
+    "Cluster": "cluster",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "602.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "bigmem",
+    "Elapsed": "00:00:04",
+    "Cluster": "cluster",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "602.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "bigmem",
+    "Elapsed": "00:00:04",
+    "Cluster": "cluster",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "603",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "longjobs",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "603.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "longjobs",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "603.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "longjobs",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "604",
+    "JobName": "curso-graduacion",
+    "State": "FAILED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "604.batch",
+    "JobName": "batch",
+    "State": "FAILED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "604.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "605",
+    "JobName": "curso-graduacion",
+    "State": "OUT_OF_MEMORY",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "605.batch",
+    "JobName": "batch",
+    "State": "OUT_OF_MEMORY",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "605.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "606",
+    "JobName": "curso-graduacion",
+    "State": "TIMEOUT",
+    "Partition": "learning",
+    "Elapsed": "00:05:01",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "606.batch",
+    "JobName": "batch",
+    "State": "TIMEOUT",
+    "Partition": "learning",
+    "Elapsed": "00:05:01",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "606.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:05:01",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "607",
+    "JobName": "curso-graduacion",
+    "State": "CANCELLED by 1000",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "607.batch",
+    "JobName": "batch",
+    "State": "CANCELLED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "607.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "608",
+    "JobName": "curso-graduacion",
+    "State": "PENDING",
+    "Partition": "learning",
+    "Elapsed": "00:00:00",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "609",
+    "JobName": "curso-graduacion",
+    "State": "RUNNING",
+    "Partition": "learning",
+    "Elapsed": "00:00:02",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "609.batch",
+    "JobName": "batch",
+    "State": "RUNNING",
+    "Partition": "learning",
+    "Elapsed": "00:00:02",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "609.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:02",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "610",
+    "JobName": "curso-graduacion",
+    "State": "RUNNING",
+    "Partition": "learning",
+    "Elapsed": "245-00:00:00",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-03-01T08:00:00",
+    "Fantasma": true
+  },
+  {
+    "JobID": "610.batch",
+    "JobName": "batch",
+    "State": "RUNNING",
+    "Partition": "learning",
+    "Elapsed": "245-00:00:00",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-03-01T08:00:00"
+  },
+  {
+    "JobID": "610.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "245-00:00:00",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-03-01T08:00:00"
+  },
+  {
+    "JobID": "611",
+    "JobName": "curso-modulos",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "611.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "611.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "612",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00",
+    "User": "otro"
+  },
+  {
+    "JobID": "612.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "612.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "613",
+    "JobName": "curso-graduacion",
+    "State": "FAILED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "613.batch",
+    "JobName": "batch",
+    "State": "FAILED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "613.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "613",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "613.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "613.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "614",
+    "JobName": "curso-graduacion",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "614.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "614.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-04-01T08:00:00"
+  },
+  {
+    "JobID": "614",
+    "JobName": "curso-memoria",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "614.batch",
+    "JobName": "batch",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  },
+  {
+    "JobID": "614.extern",
+    "JobName": "extern",
+    "State": "COMPLETED",
+    "Partition": "learning",
+    "Elapsed": "00:00:04",
+    "Cluster": "slurm-apolo",
+    "Submit": "2026-12-10T10:00:00"
+  }
+]
