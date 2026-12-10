@@ -110,6 +110,13 @@ sudo fail2ban-client set sshd unbanip <ip>       # desbloquear a alguien
 - dnf-automatic necesita salida web (S4). Cuando S4 se cierre, deja de
   actualizar hasta que haya un espejo interno o un permiso solo hacia los
   repositorios de Rocky.
+- **Sin salida web, `site.yml` sigue funcionando en la 116.** Desde que cerró
+  S4 (28-nov-2026), dnf no puede bajar los metadatos de un repositorio sin
+  caché y cualquier tarea `dnf` fallaba con «Failed to download metadata for
+  repo 'OpenHPC'», aunque el paquete ya estuviera instalado. Con
+  `base_dnf_sin_red: true` (grupo `practica`), la primera tarea del rol pone
+  `skip_if_unavailable=True` en `/etc/dnf/dnf.conf`: lo instalado da `ok`.
+  Agregar un paquete nuevo sigue necesitando un permiso de salida temporal.
 
 Verificación en la VM:
 

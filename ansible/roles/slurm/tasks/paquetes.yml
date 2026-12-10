@@ -1,11 +1,20 @@
 # Depende de EPEL, que pone base. La llave de OpenHPC viene dentro de este
 # mismo paquete, así que su firma no se puede verificar antes de instalarlo;
 # los paquetes del repositorio sí se verifican, con la llave que deja.
+# Con una URL, dnf baja el RPM en cada corrida para compararlo, aunque ya esté
+# instalado: sin salida web (la 116 después de S4) fallaría. Solo se instala
+# si el repositorio todavía no existe.
+- name: ¿Ya está el repositorio de OpenHPC?
+  ansible.builtin.stat:
+    path: /etc/yum.repos.d/OpenHPC.repo
+  register: slurm_repo_ohpc
+
 - name: Repositorio de OpenHPC 3
   ansible.builtin.dnf:
     name: http://repos.openhpc.community/OpenHPC/3/EL_9/x86_64/ohpc-release-3-1.el9.x86_64.rpm
     state: present
     disable_gpg_check: true
+  when: not slurm_repo_ohpc.stat.exists
 
 - name: Paquetes de Slurm, munge y MariaDB
   ansible.builtin.dnf:

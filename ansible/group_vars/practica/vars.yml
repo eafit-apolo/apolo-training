@@ -16,6 +16,8 @@ base_salida_https:
 
 # S4: último día con salida a Internet por 80/443
 base_internet_hasta: "2026-11-27"
+# Después de S4 no hay repositorios: dnf los salta y lo ya instalado da ok.
+base_dnf_sin_red: true
 
 # I-09: el gateway de terminal (117) abre todas las sesiones desde la misma IP.
 # MaxStartups: conexiones sin autenticar a la vez (por defecto, 10:30:100
