@@ -1,0 +1,71 @@
+---
+# tasks file for roles/verificador
+# Instala lo que usan los usuarios (module load apolo-training) y lo que
+# importa apolo-training-admin para altas y el reporte de prácticas (V-04, V-05).
+- name: Carpetas de la instalación
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ verificador_base }}/bin"
+    - "{{ verificador_base }}/labs"
+    - "{{ verificador_modulefiles }}/apolo-training"
+
+- name: Verificador
+  ansible.builtin.copy:
+    src: "{{ verificador_fuentes }}/verifier/apolo_training.py"
+    dest: "{{ verificador_base }}/bin/apolo-training"
+    owner: root
+    group: root
+    mode: "0755"
+
+# Solo lectura para los usuarios: preparar lo copia a ~/apolo-training.
+# copy no borra lo que se quite del repo; si eso pasa, borrarlo a mano o
+# vaciar labs/ antes de correr el rol.
+- name: Material del curso (labs/)
+  ansible.builtin.copy:
+    src: "{{ verificador_fuentes }}/labs/"
+    dest: "{{ verificador_base }}/labs/"
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Clúster de la instalación
+  ansible.builtin.copy:
+    content: "{{ verificador_cluster }}\n"
+    dest: "{{ verificador_base }}/cluster"
+    owner: root
+    group: root
+    mode: "0644"
+  when: verificador_cluster | length > 0
+
+- name: Sin archivo de clúster en la VM
+  ansible.builtin.file:
+    path: "{{ verificador_base }}/cluster"
+    state: absent
+  when: verificador_cluster | length == 0
+
+- name: Modulefile apolo-training/1.0
+  ansible.builtin.copy:
+    src: "{{ verificador_fuentes }}/modulefiles/apolo-training/1.0.lua"
+    dest: "{{ verificador_modulefiles }}/apolo-training/1.0.lua"
+    owner: root
+    group: root
+    mode: "0644"
+
+# Con el Python de la VM: si el verificador no arranca, mejor saberlo aquí que
+# en el primer alta.
+- name: El verificador arranca
+  ansible.builtin.command:
+    argv:
+      - "{{ verificador_base }}/bin/apolo-training"
+      - ayuda
+  environment:
+    APOLO_TRAINING: "{{ verificador_base }}"
+  changed_when: false
+  # En --check no se copió nada la primera vez.
+  when: not ansible_check_mode

@@ -108,7 +108,7 @@ usuario, que lee de `APOLO_TRAINING_CLUSTER`.
 | Variable                 | Valor                     | Quién la pone                                                                                                                                           | Para qué                                                                                                 |
 | ------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `APOLO_TRAINING_CLUSTER` | `apolo2` o `apolo3`       | En la VM, `apolo-training.sh`; en Apolo II y Apolo III, el modulefile `apolo-training/1.0` que instala la V-06 en cada clúster (el de la VM no la pone) | Partición de la graduación y mensajes de Apolo III del verificador (P-05); laboratorio por perfil (P-04) |
-| `APOLO_TRAINING`         | Carpeta de instalación    | Modulefile `apolo-training/1.0` (ya existe)                                                                                                             | El verificador encuentra `labs/`                                                                         |
+| `APOLO_TRAINING`         | Carpeta de instalación    | Modulefile `apolo-training/1.0` (V-06): `/opt/ohpc/pub/apps/apolo-training/1.0`                                                                         | El verificador encuentra `labs/`                                                                         |
 | `APOLO_TRAINING_LANG`    | `es` (por defecto) o `en` | El usuario (ya existe)                                                                                                                                  | Idioma del verificador (el mensaje de bienvenida va siempre en inglés)                                   |
 
 - **Prompt:** `[\u@\h \W (apolo3)]\$ `, el de Rocky con el perfil al final; por
@@ -214,7 +214,8 @@ dos.
 | `eficiencia JOBID`: no llegó a correr o duró menos de 2 s         | En cualquier clúster                                                                                          | `efi_corto`                                                            | `efi_corto`                                     |
 
 - La variable la pone el script de entrada en la VM (P-03) y el modulefile en
-  Apolo II y Apolo III (V-06). Mientras la V-06 no la ponga, en Apolo III salen
+  Apolo II y Apolo III (V-06, con el archivo `cluster` de la instalación).
+  Mientras `verifier/instalar-cluster.sh` no se corra en Apolo III, ahí salen
   los mensajes de `apolo2`.
 - El reporte de la V-05 corre como root, con su propio entorno: le pasa al
   `Contexto` el perfil leído de `/etc/apolo-training/usuarios/<usuario>`.

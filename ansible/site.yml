@@ -5,6 +5,7 @@
     - base
     - slurm
     - lmod
+    - verificador # después de lmod: usa /opt/ohpc/pub/modulefiles
     - profiles
     - admin # después de profiles: usa /etc/apolo-training/usuarios
 

@@ -14,6 +14,7 @@ en Ansible Vault, nunca en claro.
 | `roles/slurm`              | Slurm de un nodo: munge, MariaDB, slurmdbd, slurmctld y slurmd con cgroups          |
 | `roles/docker`             | Docker Engine y Compose de la plataforma (117), DOCKER-USER y `/srv/apolo-training` |
 | `roles/certbot`            | Certificado TLS de Let's Encrypt de la plataforma y su renovación automática        |
+| `roles/verificador`        | `apolo-training` (verificador, `labs/` y modulefile) en `/opt/ohpc/pub` (V-06)      |
 | `roles/profiles`           | Perfil `apolo2`/`apolo3` al entrar a la 116: variable, prompt y bienvenida (P-03)   |
 | `roles/admin`              | `apolo-training-admin` (altas, bajas y prácticas), configuración, token y timers    |
 | `roles/deploy`             | Versión `X.Y.Z` de la plataforma: imágenes, migraciones, `up` y verificación        |
@@ -154,6 +155,33 @@ sinfo                                                    # training, nodo idle
 srun -c 1 nproc                                          # 1
 srun --mem=200M python3 -c "x = b'x' * (500*1024*1024)"  # oom_kill
 sacct --format=JobID,State,ReqMem,MaxRSS,ExitCode        # OUT_OF_MEMORY
+```
+
+### Verificador del curso (116)
+
+El rol `verificador` instala `apolo-training` (V-06): lo que usan los usuarios
+con `module load apolo-training` y lo que importa `apolo-training-admin` para
+las altas y el reporte de prácticas. Va después de `lmod`, que crea
+`/opt/ohpc/pub/modulefiles`, y antes de `admin`. Las rutas y el detalle están
+en «Instalación» de [`verifier/README.md`](../verifier/README.md); Apolo II y
+Apolo III usan `verifier/instalar-cluster.sh`, sin Ansible.
+
+| Qué                                                | Cómo queda                                              |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `/opt/ohpc/pub/apps/apolo-training/1.0/bin`        | `verifier/apolo_training.py` como `apolo-training`, 755 |
+| `/opt/ohpc/pub/apps/apolo-training/1.0/labs`       | `labs/` del repo, solo lectura                          |
+| `/opt/ohpc/pub/modulefiles/apolo-training/1.0.lua` | El modulefile; se ve sin `module use`                   |
+
+- Sin archivo `cluster` (`verificador_cluster: ""`): en la 116, el perfil de
+  cada usuario lo pone `/etc/profile.d/apolo-training.sh`.
+- La última tarea corre `apolo-training ayuda` con el Python de la VM.
+
+Verificación en la 116, como un usuario del curso:
+
+```bash
+module avail apolo-training     # sin module use
+module load apolo-training
+apolo-training ayuda
 ```
 
 ### Perfil al entrar (116)

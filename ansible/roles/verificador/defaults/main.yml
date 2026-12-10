@@ -1,0 +1,15 @@
+---
+# defaults file for roles/verificador
+# El verificador, labs/ y el modulefile salen del repo (verifier/, labs/ y
+# modulefiles/).
+verificador_fuentes: "{{ playbook_dir }}/.."
+
+# La ruta que fija modulefiles/apolo-training/1.0.lua (y admin_verificador):
+# si cambia aquí, cambia allá. Es la misma en la VM, Apolo II y Apolo III.
+verificador_base: /opt/ohpc/pub/apps/apolo-training/1.0
+# En el MODULEPATH de OpenHPC al entrar: el módulo se ve sin module use.
+verificador_modulefiles: /opt/ohpc/pub/modulefiles
+
+# apolo2 o apolo3 solo en un clúster real (archivo cluster que lee el
+# modulefile). En la VM va vacío: cada usuario tiene su perfil (P-03).
+verificador_cluster: ""
