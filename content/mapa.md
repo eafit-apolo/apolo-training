@@ -257,23 +257,26 @@ plataforma.
 - **Video de VS Code:** Remote-SSH para editar; el cómputo va por Slurm, nunca
   en el login; cerrar la conexión al terminar.
 - **Práctica opcional:** Remote-SSH a `apolo-training.apolo.eafit.edu.co`.
-- **Aviso de OnDemand** (texto, sin video): Apolo III tiene además una interfaz
-  web, OnDemand, que este curso no cubre. Quien la use debe saber que cerrar la
-  pestaña no libera los recursos: la sesión se termina en
-  _My Interactive Sessions_. Enlace a su guía en apolo-docs.
+- **Aviso de OnDemand** (texto, sin video, en la pestaña de Apolo III): Apolo
+  III tiene además una interfaz web, OnDemand, que este curso no cubre. Quien
+  la use debe saber que cerrar la pestaña no libera los recursos: la sesión se
+  termina en _My Interactive Sessions_. Enlace a su guía en apolo-docs:
+  <https://apolo-docs.readthedocs.io/en/latest/tutorials/index.html>.
 - **Graduación (V-07):** el primer trabajo en su clúster real, con lo aprendido
-  en los módulos 4 a 6. Es corto (1 o 2 núcleos, menos de un minuto) y pide
-  `--mem=1G`, para no apartar memoria que no usa.
+  en los módulos 4 a 6. Es corto (2 núcleos, unos segundos) y pide `--mem=1G`,
+  para no apartar memoria que no usa.
   1. Con la VPN, por SSH al login de su clúster.
   2. `module load apolo-training` y `apolo-training preparar`.
-  3. Enviar el trabajo de graduación (`graduacion.sh`) con la partición de su
-     clúster, en pestañas: Apolo II, `sbatch -p learning graduacion.sh`;
-     Apolo III, `sbatch -p bigmem graduacion.sh`. Slurm escoge el nodo; no se
-     fija ninguno.
-  4. Seguirlo con `squeue -u $USER` y, al terminar, ver su estado con
-     `sacct -j JOBID`.
+  3. Enviar el trabajo de graduación (`graduacion.sh`) desde
+     `~/apolo-training`, con la partición de su clúster, en pestañas:
+     Apolo II, `sbatch -p learning graduacion.sh`; Apolo III,
+     `sbatch -p bigmem graduacion.sh`. Slurm escoge el nodo; no se fija
+     ninguno.
+  4. Seguirlo con `squeue -u $USER` hasta que ya no aparezca.
   5. `apolo-training verificar graduacion JOBID`.
   6. Enviar el JobID y la salida desde Mi progreso; un instructor la revisa.
+     La lección se marca a mano: no hace falta esperar la revisión para seguir
+     con el módulo 8.
 - **Qué revisa el verificador** (detalle en la V-07): que el trabajo sea del
   usuario, se llame `curso-graduacion`, haya corrido en la partición del curso
   de ese clúster y terminara en `COMPLETED`. No mide eficiencia, porque Apolo
@@ -361,7 +364,6 @@ M-09. El otro lo revisa antes de grabar.
 | --------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | Instalar `apolo-training` en la 116 y en Apolo II y Apolo III, visible sin `module use` | módulos 2, 3 y 7 | V-06, V-07  |
 | Nombre del módulo de Python con numpy                                                   | módulos 4 a 7    | I-07        |
-| Enlace a la guía de OnDemand en apolo-docs                                              | módulo 7         | C-09        |
 | Enlace vigente a la guía de la VPN en el correo de bienvenida                           | módulo 1         | A-17        |
 | Las 10 preguntas más repetidas en soporte                                               | quices           | A-10        |
 

@@ -62,6 +62,9 @@ la interfaz y la versión en inglés del contenido usen siempre la misma palabra
 | huella del servidor     | host key fingerprint | Lo que pide aceptar `ssh` la primera vez.                                  |
 | contraseña temporal     | temporary password   | La que llega con la cuenta del curso; se cambia en el primer ingreso.      |
 | VPN                     | VPN                  | La de EAFIT, para llegar a la red de Apolo.                                |
+| extensión (de VS Code)  | extension            | Remote - SSH, de Microsoft, se nombra así, sin traducir.                   |
+| servidor de VS Code     | VS Code Server       | Lo que VS Code instala en `~/.vscode-server` y corre en el nodo de login.  |
+| conexión remota         | remote connection    | La de VS Code con Remote - SSH; se cierra con «Cerrar conexión remota».    |
 
 ## Curso y plataforma
 
