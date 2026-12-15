@@ -97,13 +97,13 @@ en tu equipo; dentro de Docker, la API la sigue encontrando en `db:5432`.
 
 ### Servicios
 
-| Servicio  | Qué hace                                                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `db`      | PostgreSQL 16 con `apolo_training` y `apolo_training_test` (volumen `db`)                                                         |
-| `migrar`  | `alembic upgrade head`, los usuarios de ejemplo y `content/` (B-04), y termina; la API arranca solo si salió bien                 |
-| `api`     | uvicorn con `--reload` (etapa `dev` de `api/Dockerfile`), `API_DOCS=true`; los videos subidos en el volumen `media` (B-05)        |
-| `web`     | `ng serve` (etapa `dev` de `web/Dockerfile`); envía `/api` al servicio API                                                        |
-| `pruebas` | Lo mismo que el job `api` del CI (migraciones de ida y vuelta, `alembic check` y pytest), contra `apolo_training_test` (a pedido) |
+| Servicio  | Qué hace                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db`      | PostgreSQL 16 con `apolo_training` y `apolo_training_test` (volumen `db`)                                                                          |
+| `migrar`  | `alembic upgrade head`, los usuarios de ejemplo y `content/` (B-04), y termina; la API arranca solo si salió bien                                  |
+| `api`     | uvicorn con `--reload` (etapa `dev` de `api/Dockerfile`), `API_DOCS=true`; los videos subidos en el volumen `media` (B-05)                         |
+| `web`     | `ng serve` (etapa `dev` de `web/Dockerfile`); envía `/api` al servicio API                                                                         |
+| `pruebas` | Lo mismo que el job `api` del CI (migraciones de ida y vuelta, `alembic check` y pytest con la cobertura), contra `apolo_training_test` (a pedido) |
 
 La web y la API comparten origen gracias al proxy de `ng serve`
 (`web/proxy.conf.mjs`), igual que en producción detrás del nginx de borde: las
@@ -178,7 +178,7 @@ Todos desde la raíz del repo. Para escribir menos, puedes crear un alias:
 `alias dc='docker compose -f deploy/compose.dev.yaml'`.
 
 ```bash
-# Pruebas de la API (migraciones, alembic check y pytest, como en el CI)
+# Pruebas de la API (migraciones, alembic check y pytest con la cobertura, como en el CI)
 docker compose -f deploy/compose.dev.yaml run --rm pruebas
 # Solo algunas pruebas
 docker compose -f deploy/compose.dev.yaml run --rm pruebas python -m pytest -k salud

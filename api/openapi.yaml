@@ -140,7 +140,10 @@ paths:
         cuentan otra vez desde ahora. Si llega un refresh ya rotado dentro de
         los 30 s siguientes (otra pestaña que renovó a la vez), responde 204
         sin cambiar las cookies; si llega después, se toma como robado y se
-        cierran todas las sesiones del usuario (`token_invalido`).
+        cierran todas las sesiones del usuario (`token_invalido`). Eso vale
+        solo para un refresh rotado: el de una sesión que se cerró por otro
+        motivo (logout, cambio o reinicio de la clave, baja) responde 401
+        `sin_sesion` enseguida y sin alarma (B-09).
       security:
         - cookieRefresh: []
           csrf: []

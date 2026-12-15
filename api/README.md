@@ -10,7 +10,7 @@ se corrige el contrato en el mismo PR.
 | Ruta                   | Qué va ahí                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | `app/main.py`          | `create_app()`: arma la app, el motor de la base y los errores                                         |
-| `app/core/`            | Configuración (`config.py`), base de datos (`db.py`) y errores                                         |
+| `app/core/`            | Configuración (`config.py`), base de datos (`db.py`), errores y el límite de logins (`limites.py`)     |
 | `app/routers/`         | Rutas HTTP, un módulo por grupo del contrato                                                           |
 | `app/services/`        | Lógica de negocio; no sabe de cookies ni de `Request` (errores con `ErrorApi`)                         |
 | `app/models/`          | Modelos SQLAlchemy; cada modelo nuevo se importa en `__init__`; valores de los `CHECK` en `valores.py` |
@@ -364,17 +364,32 @@ Con tu propio Python, desde `api/` y con la base arriba:
 
 ```bash
 python -m pytest               # necesita API_DATABASE_URL
+python -m pytest --cov         # lo mismo, con la cobertura (como el CI)
 alembic check                  # los modelos y las migraciones coinciden
 pre-commit run --all-files     # ruff (con api/ruff.toml), prettier y demás
 ```
 
 En CI, el job `api` de `.github/workflows/calidad.yml` levanta PostgreSQL 16,
-aplica las migraciones, corre `alembic check` y pytest. ruff lo corre el job
+aplica las migraciones, corre `alembic check` y pytest con la cobertura. ruff lo corre el job
 `pre-commit`, y el job `content` valida `content/` con
 `python -m app.importar --revisar`. Las pruebas del importador también leen el
 `content/` real (por eso el servicio `pruebas` lo monta). Las de videos (B-05)
 generan MP4 de pocos KB con PyAV (`tests/ayuda_medios.py`), así que no hay
 videos en el repo, y guardan lo subido en una carpeta temporal.
+
+**Cobertura (B-09).** `pytest --cov` lee `api/.coveragerc`: mide `app/`, falla
+si el total baja de 90 % (el 15-dic era 96 %) y muestra las líneas sin probar
+de cada archivo que no llega al 100 %. En el CI la tabla queda también en el
+resumen de la corrida (Summary). La línea `concurrency = greenlet,thread` es
+la importante: SQLAlchemy async corre las consultas dentro de greenlets, y sin
+ella coverage no los sigue y la cobertura sale mucho más baja de lo que es (el
+15-dic, 85 % en vez de 96 %, con servicios muy probados bajo 60 %).
+
+**Vulnerabilidades (B-09).** `.github/workflows/auditoria.yml` corre
+`pip-audit` sobre `requirements-dev.txt` de `api/` y de `terminal/` en los PR
+que tocan las dependencias, cada lunes y a mano. No es check obligatorio (ver
+`.github/workflows/README.md`). En local, desde `api/`:
+`pip-audit -r requirements-dev.txt`.
 
 ## Reglas de ruff
 
@@ -453,8 +468,27 @@ el mismo PR que arregla lo que encuentre.
   cookie `rt`. Con `con_roles(...)`, todo lo que no sea GET exige además el
   token CSRF, sin código extra en la ruta.
 
+  La matriz ruta por ruta está en `docs/diseno/roles.md` (B-09) y la compara
+  `tests/test_matriz_roles.py`: si agregas o cambias una ruta, rehazla desde
+  `api/` con `python -m tests.matriz_roles` y pasa prettier.
+
 - **Sesión (B-03):** cookies `at` (JWT de 15 min con el id del usuario y de su
   sesión), `rt` (7 días desde el último uso, solo su sha256 en `sesiones`) y
   `csrf` (HMAC del id de la sesión). El rol y el estado se leen de la base en
   cada petición: una baja, un cambio de rol o un logout valen al instante.
   Constantes (duraciones, bloqueo, largo de la clave) en `app/core/seguridad.py`.
+  Cada sesión cerrada guarda su motivo en `sesiones.motivo_cierre` (B-09):
+  solo un refresh rotado que vuelve a llegar pasados 30 s cuenta como reuso
+  (`reuso_refresh`); el de una sesión cerrada por logout, cambio o reinicio de
+  la clave o baja responde 401 `sin_sesion` sin alarma. Al cerrar sesiones en
+  código nuevo, poner siempre el motivo (uno de `MOTIVOS_CIERRE`).
+- **Límite de logins (B-09):** `POST /api/auth/login` admite 10 intentos en
+  cualquier minuto por IP (`@limitador.limit(LIMITE_LOGIN)` de
+  `app/core/limites.py`, con slowapi); el 11 recibe 429
+  `demasiadas_peticiones` con `Retry-After`. Cuentan los correctos y los
+  errados; un cuerpo mal armado (422) no. La cuenta es de cada proceso: con
+  los 2 workers de la 117, una IP puede llegar a unas 20 por minuto. La IP es
+  la de `request.client`, que detrás del nginx de la 117 es la del cliente
+  porque nginx manda `X-Forwarded-For: $remote_addr` y gunicorn corre con
+  `--forwarded-allow-ips`. Las pruebas vacían la cuenta antes de cada una
+  (`limites_vacios` en `tests/conftest.py`).

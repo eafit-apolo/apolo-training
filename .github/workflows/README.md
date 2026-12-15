@@ -23,9 +23,11 @@ nuevo se vuelve obligatorio después de su primer merge (ver
   menos de un minuto, así que corren en todos los PR, sin filtros de rutas.
 - **api:** levanta un PostgreSQL 16 de servicio y, desde `api/`, aplica las
   migraciones (`alembic upgrade head`), las deshace y las vuelve a aplicar (`alembic downgrade base` y `alembic upgrade head`), comprueba que los modelos y las
-  migraciones coinciden (`alembic check`) y corre pytest. También corre en
-  todos los PR, sin filtros de rutas. La clave de esa base es de prueba y
-  la base desaparece al terminar el job.
+  migraciones coinciden (`alembic check`) y corre pytest con la cobertura
+  (`--cov`, con `api/.coveragerc`: falla si el total baja de 90 %; la tabla
+  queda en el resumen de la corrida). También corre en todos los PR, sin
+  filtros de rutas. La clave de esa base es de prueba y la base desaparece al
+  terminar el job.
 - **web:** desde `web/`, con Node 24: `npm ci`, ESLint (`ng lint`), las pruebas
   con Vitest (`ng test --watch=false`) y el build de producción. `ng build` no
   falla por una advertencia (presupuesto, CSS, imports), así que el paso busca
@@ -183,6 +185,28 @@ anterior.
 Cada imagen usa la caché de GitHub Actions con su propio `scope` (`api` o
 `web`), para que una no pise a la otra. Los PR pueden leer la caché de `main`,
 así que un `Dockerfile` sin cambios se construye en segundos.
+
+## `auditoria.yml`
+
+`pip-audit` sobre las dependencias de Python de `api/` y de `terminal/`
+(`requirements-dev.txt`, que incluye `requirements.txt`), también las que
+llegan sin fijar: las resuelve igual que pip (B-09). Un job por carpeta.
+
+Corre en los PR que tocan `api/requirements*.txt`, `terminal/requirements*.txt`
+o el workflow, cada lunes a las 11:17 UTC (6:17 a. m. en Bogotá) y a mano
+(_Run workflow_). Si falla la corrida del lunes, GitHub avisa por correo a
+quien editó el `cron` por última vez.
+
+### Por qué no es un check obligatorio
+
+Una vulnerabilidad publicada hoy hace fallar este job sin que el PR cambie
+nada, como pasó con los avisos de `cryptography` (#67) y de
+`opentelemetry-api` (#72) en las pruebas. Si fuera obligatorio, bloquearía
+todos los PR hasta arreglarlo. Por eso lleva filtros de rutas y avisa sin
+bloquear: cuando falla, se sube la versión afectada en un PR propio y se
+prueba como cualquier cambio de dependencias.
+
+La versión de `pip-audit` va fija en el workflow (`pip-audit==2.10.1`).
 
 ## Reglas para los workflows nuevos
 
