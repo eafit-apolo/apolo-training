@@ -1,7 +1,12 @@
 @let c = curso();
 <nav [attr.aria-label]="'aula.navegacion' | transloco">
   <p class="curso">
-    <a [routerLink]="['/cursos', c.id]" (click)="navego.emit()">{{ c.titulo }}</a>
+    <a
+      [routerLink]="['/cursos', c.id]"
+      [attr.lang]="c.sinTraduccion ? 'es' : null"
+      (click)="navego.emit()"
+      >{{ c.titulo }}</a
+    >
   </p>
   <div class="avance-curso">
     <mat-progress-bar
@@ -18,11 +23,14 @@
         <div class="modulo">
           <at-estado-modulo [estado]="m.estado" [compacto]="true" />
           @if (!m.abierto) {
-            <span class="titulo">{{ m.numero }} · {{ m.titulo }}</span>
+            <span class="titulo" [attr.lang]="c.sinTraduccion ? 'es' : null"
+              >{{ m.numero }} · {{ m.titulo }}</span
+            >
             <span class="at-oculto">{{ 'estado.abreAl' | transloco: { n: m.numero - 1 } }}</span>
           } @else {
             <a
               class="titulo"
+              [attr.lang]="c.sinTraduccion ? 'es' : null"
               [routerLink]="['/cursos', c.id, m.id]"
               routerLinkActive="actual"
               [routerLinkActiveOptions]="{ exact: true }"
@@ -57,7 +65,9 @@
                     [nombre]="l.completa ? 'completo' : 'pendiente'"
                     [class.hecha]="l.completa"
                   />
-                  <span>{{ l.numero }} {{ l.titulo }}</span>
+                  <span [attr.lang]="c.sinTraduccion ? 'es' : null"
+                    >{{ l.numero }} {{ l.titulo }}</span
+                  >
                   <span class="at-oculto">
                     ({{
                       (l.completa ? 'estado.leccionCompleta' : 'estado.leccionPendiente')

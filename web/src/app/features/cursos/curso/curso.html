@@ -1,8 +1,13 @@
 @if (datos(); as curso) {
   <div class="at-contenedor">
     <at-migas [migas]="migas()" />
-    <h1>{{ curso.titulo }}</h1>
-    <p class="descripcion">{{ curso.descripcion }}</p>
+    <h1 [attr.lang]="curso.sinTraduccion ? 'es' : null">{{ curso.titulo }}</h1>
+    <p class="descripcion" [attr.lang]="curso.sinTraduccion ? 'es' : null">
+      {{ curso.descripcion }}
+    </p>
+    @if (curso.sinTraduccion) {
+      <at-sin-traduccion />
+    }
     <ul class="at-etiquetas">
       <li>
         {{
@@ -49,7 +54,13 @@
 
     <ol class="modulos">
       @for (modulo of curso.modulos; track modulo.id) {
-        <li><at-tarjeta-modulo [curso]="curso.id" [modulo]="modulo" /></li>
+        <li>
+          <at-tarjeta-modulo
+            [curso]="curso.id"
+            [modulo]="modulo"
+            [enEspanol]="curso.sinTraduccion"
+          />
+        </li>
       }
     </ol>
   </div>

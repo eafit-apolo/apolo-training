@@ -57,6 +57,7 @@ export function armarCurso(api: CursoDetalleApi, puedeVerBloqueados = false): Cu
           ?.lecciones.find((l) => l.slug === continuar.slug) ?? null)
       : null,
     empezado: api.lecciones_completas > 0,
+    sinTraduccion: api.fallback,
   };
 }
 

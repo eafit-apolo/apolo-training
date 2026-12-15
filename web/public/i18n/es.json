@@ -86,7 +86,6 @@
     "lista": "Cursos",
     "modulosTitulo": "Módulos",
     "leyenda": "Estados de los módulos",
-    "modulo": "Módulo {{n}} · {{titulo}}",
     "moduloCorto": "Módulo {{n}}:",
     "modulos": {
       "uno": "1 módulo",
@@ -108,7 +107,10 @@
     "idioma": "Español · subtítulos en inglés",
     "porcentaje": "{{n}} %",
     "modulosCompletos": "{{hechos}} de {{total}} módulos",
-    "avanceCurso": "Avance del curso: {{n}} %"
+    "avanceCurso": "Avance del curso: {{n}} %",
+    "moduloNumero": "Módulo {{n}}",
+    "sinTraduccion": "Este curso todavía no está traducido: sus títulos y textos los ves en español.",
+    "vacio": "Todavía no hay cursos publicados."
   },
   "modulo": {
     "lecciones": "Lecciones",

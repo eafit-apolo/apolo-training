@@ -560,12 +560,12 @@ export class ContenidoApiDePrueba {
 
   async cursos(idioma: string): Promise<CursoResumenApi[]> {
     this.pedidos.push(`cursos?lang=${idioma}`);
-    return [resumenDe(this.armar())];
+    return [resumenDe(this.armar(idioma))];
   }
 
   async curso(slug: string, idioma: string): Promise<CursoDetalleApi | null> {
     this.pedidos.push(`cursos/${slug}?lang=${idioma}`);
-    return slug === 'induccion' ? this.armar() : null;
+    return slug === 'induccion' ? this.armar(idioma) : null;
   }
 
   async leccion(
@@ -734,8 +734,9 @@ export class ContenidoApiDePrueba {
     return [...(PROGRESO_EJEMPLO[this.sesion.usuario()?.username ?? ''] ?? []), ...this.hechas];
   }
 
-  private armar(): CursoDetalleApi {
-    return cursoDeEjemplo(this.completas());
+  /** Como la API: el curso de ejemplo solo está en español (`fallback` en inglés). */
+  private armar(idioma = 'es'): CursoDetalleApi {
+    return { ...cursoDeEjemplo(this.completas()), fallback: idioma === 'en' };
   }
 }
 

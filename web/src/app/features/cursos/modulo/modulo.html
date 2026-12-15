@@ -1,6 +1,12 @@
 @if (datos(); as m) {
   <at-migas [migas]="migas()" />
-  <h1>{{ 'cursos.modulo' | transloco: { n: m.numero, titulo: m.titulo } }}</h1>
+  <h1>
+    {{ 'cursos.moduloNumero' | transloco: { n: m.numero } }} ·
+    <span [attr.lang]="enEspanol() ? 'es' : null">{{ m.titulo }}</span>
+  </h1>
+  @if (enEspanol()) {
+    <at-sin-traduccion />
+  }
 
   @if (!m.abierto) {
     <at-bloqueado [curso]="datosCurso()" [modulo]="m" />
@@ -8,7 +14,7 @@
     @if (m.estado === 'bloqueado') {
       <p class="aviso-rol" role="note">{{ 'estado.abiertoPorRol' | transloco }}</p>
     }
-    <p class="resumen">{{ m.resumen }}</p>
+    <p class="resumen" [attr.lang]="enEspanol() ? 'es' : null">{{ m.resumen }}</p>
     <ul class="at-etiquetas">
       <li>{{ 'cursos.minutos' | transloco: { n: m.duracion } }}</li>
       @if (m.videos) {
@@ -42,7 +48,11 @@
       @for (l of m.lecciones; track l.id) {
         <li>
           <at-icono [nombre]="l.completa ? 'completo' : 'pendiente'" [class.hecha]="l.completa" />
-          <a [routerLink]="['/cursos', curso(), m.id, l.slug]">{{ l.numero }} · {{ l.titulo }}</a>
+          <a
+            [routerLink]="['/cursos', curso(), m.id, l.slug]"
+            [attr.lang]="enEspanol() ? 'es' : null"
+            >{{ l.numero }} · {{ l.titulo }}</a
+          >
           <span class="meta">
             {{ 'cursos.minutos' | transloco: { n: l.duracion } }} ·
             {{ (l.completa ? 'estado.leccionCompleta' : 'estado.leccionPendiente') | transloco }}

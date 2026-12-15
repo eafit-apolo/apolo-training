@@ -7,6 +7,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { SesionService } from '../../../core/sesion/sesion';
 import { Icono } from '../../../shared/icono';
 import { plural } from '../../../shared/plural';
+import { SinTraduccion } from '../../../shared/sin-traduccion';
 import { rutaLeccion } from '../datos/armar';
 import { CatalogoService } from '../datos/catalogo';
 
@@ -20,6 +21,7 @@ import { CatalogoService } from '../datos/catalogo';
     RouterLink,
     TranslocoPipe,
     Icono,
+    SinTraduccion,
   ],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
@@ -31,6 +33,8 @@ export class Catalogo {
   protected readonly cursos = this.catalogo.cursos;
   protected readonly fallo = this.catalogo.error;
   protected readonly plural = plural;
+  /** Algún curso sin traducir al idioma de la interfaz (F-09). */
+  protected readonly sinTraduccion = computed(() => this.cursos().some((c) => c.sinTraduccion));
 
   /** El curso para «Continuar»: el primero sin terminar, o el primero si todos terminaron. */
   protected readonly actual = computed(() => {

@@ -8,6 +8,7 @@ import type { Miga } from '../../../shared/migas';
 import { Migas } from '../../../shared/migas';
 import { PaginaPendiente } from '../../../shared/pagina-pendiente';
 import { plural } from '../../../shared/plural';
+import { SinTraduccion } from '../../../shared/sin-traduccion';
 import { rutaLeccion } from '../datos/armar';
 import { CatalogoService } from '../datos/catalogo';
 import { Bloqueado } from './bloqueado';
@@ -24,6 +25,7 @@ import { Bloqueado } from './bloqueado';
     Migas,
     PaginaPendiente,
     Bloqueado,
+    SinTraduccion,
   ],
   templateUrl: './modulo.html',
   styleUrl: './modulo.scss',
@@ -38,6 +40,8 @@ export class Modulo {
   protected readonly datosCurso = computed(() => this.catalogo.curso(this.curso()));
   protected readonly datos = computed(() => this.catalogo.modulo(this.datosCurso(), this.modulo()));
   protected readonly plural = plural;
+  /** Títulos y resumen en español con la interfaz en inglés (F-09). */
+  protected readonly enEspanol = computed(() => this.datosCurso()?.sinTraduccion ?? false);
 
   protected readonly migas = computed<readonly Miga[]>(() => {
     const curso = this.datosCurso();

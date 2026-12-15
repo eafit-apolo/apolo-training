@@ -86,7 +86,6 @@
     "lista": "Courses",
     "modulosTitulo": "Modules",
     "leyenda": "Module states",
-    "modulo": "Module {{n}} · {{titulo}}",
     "moduloCorto": "Module {{n}}:",
     "modulos": {
       "uno": "1 module",
@@ -108,7 +107,10 @@
     "idioma": "Spanish · English subtitles",
     "porcentaje": "{{n}}%",
     "modulosCompletos": "{{hechos}} of {{total}} modules",
-    "avanceCurso": "Course progress: {{n}}%"
+    "avanceCurso": "Course progress: {{n}}%",
+    "moduloNumero": "Module {{n}}",
+    "sinTraduccion": "This course isn't available in English yet, so its titles and texts are shown in Spanish.",
+    "vacio": "There are no published courses yet."
   },
   "modulo": {
     "lecciones": "Lessons",
