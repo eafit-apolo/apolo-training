@@ -134,7 +134,7 @@ describe('Panel: graduaciones', () => {
     expect(texto(detalle.querySelector('pre.salida'))).toBe('[APROBADO] graduacion · Apolo III');
     expect(texto(detalle.querySelector('.aviso'))).toContain('Tiene 3 de 7 prácticas aprobadas');
     expect(texto(detalle.querySelector('at-comando code'))).toBe(
-      'sacct -D -j 98811 -u beto -o JobID,JobName,Partition,State,Elapsed',
+      'sacct -D -j 98811 -u beto -o JobID,JobName%20,User%20,Partition,State,Elapsed,Cluster%12',
     );
     expect(texto(detalle)).toContain('Para confirmarla, corre esto en el login de Apolo III:');
     expect(raiz.querySelector('tbody tr.elegida td')?.textContent).toContain('beto');
