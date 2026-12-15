@@ -93,6 +93,11 @@ sequenceDiagram
 - **Renovación.** Cada `POST /api/auth/refresh` rota `rt` y cuenta los 7 días
   otra vez. Un `rt` ya rotado que llega en los 30 s siguientes (otra pestaña)
   no cambia nada; si llega después, se cierran todas las sesiones del usuario.
+  El `rt` de una sesión que se cerró por otro motivo (logout, cambio o reinicio
+  de la clave, baja) da 401 `sin_sesion` sin esa alarma (B-09).
+- **Límite de intentos.** Más de 10 `POST /api/auth/login` en un minuto desde la
+  misma IP dan 429 `demasiadas_peticiones` con `Retry-After` (B-09). Se suma al
+  bloqueo por cuenta, que sigue siendo la barrera principal.
 - **Bloqueo.** Al quinto intento fallido, 15 minutos de bloqueo y el contador
   vuelve a 0. Un usuario inexistente recibe lo mismo que una clave errada.
 - **Errores con código.** La API responde `{"detail": "...", "codigo": "..."}` y

@@ -255,14 +255,15 @@ async def test_baja_impide_entrar_y_cierra_sus_sesiones(
     assert fila.activo is False
     assert fila.baja_en is not None
     assert await sesiones_abiertas(sesion_bd, ana.id) == 0
-    # La sesión que tenía abierta ya no sirve, ni para renovarla: dentro de
-    # los 30 s de gracia de la B-03 el refresh responde 204 sin cookies (como
-    # si otra pestaña hubiera renovado) y después 401; nunca una sesión nueva.
+    # La sesión que tenía abierta ya no sirve, ni para renovarla: desde la B-09
+    # el refresh responde 401 enseguida, sin la gracia de 30 s de la rotación
+    # y sin la alarma de reuso (tests/test_motivo_cierre.py).
     assert (await cliente_bd.get("/api/me")).status_code == 401
     renovar = await otro_navegador.post(
         "/api/auth/refresh", headers=con_csrf(otro_navegador)
     )
-    assert renovar.status_code in (204, 401)
+    assert renovar.status_code == 401
+    assert renovar.json()["codigo"] == "sin_sesion"
     assert cookies_puestas(renovar) == {}
     assert (await otro_navegador.get("/api/me")).status_code == 401
     # Y no puede volver a entrar.

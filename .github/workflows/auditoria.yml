@@ -1,0 +1,56 @@
+# Auditoría de dependencias (B-09): pip-audit sobre las dependencias de Python
+# de la API y del gateway de terminal, también las que llegan sin fijar (las
+# resuelve igual que pip).
+#
+# NO es un check obligatorio, y por eso sí lleva filtros de rutas: una
+# vulnerabilidad publicada hoy haría fallar este job sin que el PR cambie nada
+# (como los avisos de cryptography en el #67 y de opentelemetry-api en el #72),
+# y si fuera obligatorio bloquearía todos los PR. Corre en los PR que tocan las
+# dependencias, cada lunes y a mano (Run workflow). Si falla, se sube la
+# versión afectada en un PR propio.
+name: Auditoría
+
+on:
+  pull_request:
+    paths:
+      - api/requirements*.txt
+      - terminal/requirements*.txt
+      - .github/workflows/auditoria.yml
+  schedule:
+    # Lunes 11:17 UTC (6:17 a. m. en Bogotá), fuera del minuto 0.
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auditoria-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pip-audit:
+    name: pip-audit (${{ matrix.carpeta }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # requirements-dev.txt incluye requirements.txt (-r), así que revisa
+        # las dos.
+        carpeta: [api, terminal]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pip-audit
+        run: python -m pip install pip-audit==2.10.1
+
+      - name: Buscar vulnerabilidades conocidas
+        working-directory: ${{ matrix.carpeta }}
+        run: pip-audit --progress-spinner off --desc on -r requirements-dev.txt

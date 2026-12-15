@@ -3,3 +3,8 @@
 pytest==9.1.1
 pytest-asyncio==1.4.0
 httpx==0.28.1
+# Cobertura (B-09): pytest --cov con api/.coveragerc. coverage va fijada aparte
+# porque pytest-cov solo pide un mínimo, y con filterwarnings = error un aviso
+# nuevo de coverage rompería las pruebas (como opentelemetry-api en el #72).
+pytest-cov==7.1.0
+coverage==7.18.0

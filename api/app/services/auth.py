@@ -163,6 +163,13 @@ async def renovar_sesion(
         raise ErrorApi(403, "csrf_invalido", "Falta el token CSRF o no coincide")
 
     if sesion.revocada_en is not None:
+        if sesion.motivo_cierre not in (None, "rotacion"):
+            # La cerró la persona (logout) o el servidor (baja, cambio o
+            # reinicio de la clave, reuso ya detectado): su refresh ya no sirve,
+            # pero que vuelva a llegar no es un robo (B-09). Sin gracia ni
+            # alarma. Las cerradas antes de la B-09 (sin motivo) siguen la regla
+            # de siempre.
+            raise ErrorApi(401, "sin_sesion", "La sesión ya se cerró")
         if momento - sesion.revocada_en <= GRACIA_REUSO:
             # Otra pestaña renovó al mismo tiempo: el navegador ya tiene las
             # cookies nuevas, basta con no tocar nada.
@@ -172,7 +179,7 @@ async def renovar_sesion(
         await bd.execute(
             update(Sesion)
             .where(Sesion.usuario_id == usuario.id, Sesion.revocada_en.is_(None))
-            .values(revocada_en=momento)
+            .values(revocada_en=momento, motivo_cierre="reuso")
         )
         registrar(
             bd,
@@ -190,6 +197,7 @@ async def renovar_sesion(
         raise ErrorApi(401, "sin_sesion", "La cuenta está dada de baja")
 
     sesion.revocada_en = momento
+    sesion.motivo_cierre = "rotacion"
     sesion.ultimo_uso_en = momento
     tokens = await _abrir_sesion(bd, settings, usuario.id)
     await bd.commit()
@@ -224,7 +232,7 @@ async def cerrar_sesion(
     await bd.execute(
         update(Sesion)
         .where(Sesion.id == sesion_id, Sesion.revocada_en.is_(None))
-        .values(revocada_en=ahora())
+        .values(revocada_en=ahora(), motivo_cierre="logout")
     )
     await bd.commit()
 
@@ -266,7 +274,7 @@ async def cambiar_clave(
             Sesion.id != sesion_id,
             Sesion.revocada_en.is_(None),
         )
-        .values(revocada_en=ahora())
+        .values(revocada_en=ahora(), motivo_cierre="cambio_clave")
     )
     registrar(bd, "cambio_clave", actor_id=usuario.id, objetivo=usuario.username, ip=ip)
     await bd.commit()

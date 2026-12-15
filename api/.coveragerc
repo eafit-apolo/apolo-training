@@ -1,0 +1,16 @@
+# Cobertura de las pruebas de la API (B-09): la mide `pytest --cov` en el job
+# `api` del CI y en el servicio `pruebas` de deploy/compose.dev.yaml.
+
+[run]
+source = app
+# SQLAlchemy async corre el código de las consultas dentro de greenlets. Sin
+# esta línea coverage no los sigue: los servicios salen con mucho menos de lo
+# que de verdad prueban (el 15-dic: 85 % en total, auth 60 %, labs 48 %, cuando
+# en realidad eran 96 %, 94 % y 100 %).
+concurrency = greenlet,thread
+
+[report]
+# El CI falla si la cobertura total baja de aquí (el 15-dic era 96 %).
+fail_under = 90
+show_missing = true
+skip_covered = true

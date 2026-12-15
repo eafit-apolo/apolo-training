@@ -54,6 +54,7 @@ erDiagram
     timestamptz expira_en
     timestamptz ultimo_uso_en
     timestamptz revocada_en
+    text motivo_cierre "CHECK; B-09"
   }
 
   cursos {
@@ -233,6 +234,14 @@ revoca la fila y crea otra (B-03): el token de acceso lleva el `id` de la
 fila, y el token CSRF sale de ese mismo `id`. Se borran las vencidas con una
 tarea diaria.
 
+Desde la B-09, `motivo_cierre` dice por qué se cerró: `rotacion`, `logout`,
+`cambio_clave`, `baja`, `reinicio_clave` o `reuso`. Solo un refresh de una
+sesión cerrada por `rotacion` que vuelve a llegar pasados los 30 s cuenta como
+reuso (`reuso_refresh` en la auditoría, y se cierran las demás con `reuso`); el
+de una cerrada por cualquier otro motivo responde 401 `sin_sesion` enseguida y
+sin alarma. Las cerradas antes de la B-09 no tienen motivo y siguen la regla de
+la rotación (se vencen solas en 7 días).
+
 ### Contenido
 
 El contenido vive en `content/` del repo y lo carga `python -m app.importar`
@@ -363,7 +372,7 @@ tres condiciones.
 | Tabla                | Índice o restricción                                                       |
 | -------------------- | -------------------------------------------------------------------------- |
 | usuarios             | `username` único y con patrón; índice en `(cluster, activo)`; `CHECK` baja |
-| sesiones             | `refresh_hash` único; índice en `usuario_id`                               |
+| sesiones             | `refresh_hash` único; índice en `usuario_id`; `CHECK` motivo con cierre    |
 | modulos              | único `(curso_id, slug)`; único `(curso_id, numero)`                       |
 | lecciones            | único `(modulo_id, slug)`; único diferible `(modulo_id, orden)`            |
 | lecciones_videos     | PK `(leccion_id, sistema)`; índice en `video_id`                           |

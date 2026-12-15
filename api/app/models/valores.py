@@ -27,6 +27,18 @@ SISTEMAS_VIDEO = ("todos", "windows", "macos", "linux")
 
 ESTADOS_GRADUACION = ("enviada", "aprobada", "rechazada")
 
+# Por qué se cerró una sesión (B-09). Solo una cerrada por «rotacion» puede
+# volver a aparecer por un robo del refresh: las demás las cerró el servidor o
+# la persona, y su refresh viejo se rechaza sin alarma de reuso.
+MOTIVOS_CIERRE = (
+    "rotacion",  # se renovó: hay una sesión nueva con otro refresh
+    "logout",  # la persona cerró la sesión
+    "cambio_clave",  # la persona cambió la clave en otra sesión
+    "baja",  # la VM de práctica dio de baja la cuenta
+    "reinicio_clave",  # un admin le reinició la clave
+    "reuso",  # se detectó el reuso de un refresh y se cerró todo
+)
+
 PATRON_USERNAME = "^[a-z_][a-z0-9_-]{0,31}$"
 PATRON_CLAVE_VIDEO = "^m[0-9]{2}-[a-z0-9-]+$"
 PATRON_CLAVE_PREGUNTA = "^m[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"

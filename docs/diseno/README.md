@@ -54,8 +54,9 @@ rehacer.
 
 ¹ Se hace con `apolo-training-admin` como root en la VM de práctica.
 
-Cada operación de `api/openapi.yaml` declara sus roles en `x-roles`; es la base
-de la matriz que pide la B-09.
+Cada operación de `api/openapi.yaml` declara sus roles en `x-roles`. La matriz
+ruta por ruta (B-09) está en [roles.md](roles.md), y una prueba la compara con
+la app.
 
 ## Para revisar en el PR
 
