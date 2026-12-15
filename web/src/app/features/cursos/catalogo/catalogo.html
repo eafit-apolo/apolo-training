@@ -10,6 +10,10 @@
     <h1>{{ 'paginas.catalogo' | transloco }}</h1>
   }
 
+  @if (sinTraduccion()) {
+    <at-sin-traduccion />
+  }
+
   @if (actual(); as curso) {
     <section class="seguir" aria-labelledby="seguir-titulo">
       <div class="seguir-texto">
@@ -20,10 +24,12 @@
           <p class="seguir-leccion">
             @if (moduloContinuar(); as modulo) {
               <span class="seguir-modulo">
-                {{ 'cursos.modulo' | transloco: { n: modulo.numero, titulo: modulo.titulo } }}
+                {{ 'cursos.moduloNumero' | transloco: { n: modulo.numero } }} ·
+                <span [attr.lang]="curso.sinTraduccion ? 'es' : null">{{ modulo.titulo }}</span>
               </span>
             }
-            {{ leccion.numero }} · {{ leccion.titulo }}
+            {{ leccion.numero }} ·
+            <span [attr.lang]="curso.sinTraduccion ? 'es' : null">{{ leccion.titulo }}</span>
           </p>
           <mat-progress-bar
             mode="determinate"
@@ -51,6 +57,9 @@
   }
 
   <h2>{{ 'cursos.lista' | transloco }}</h2>
+  @if (!cursos().length && !fallo()) {
+    <p class="vacio">{{ 'cursos.vacio' | transloco }}</p>
+  }
   <ul class="cursos">
     @for (curso of cursos(); track curso.id) {
       <li class="curso">
@@ -59,9 +68,16 @@
         </div>
         <div class="datos">
           <h3>
-            <a class="enlace" [routerLink]="['/cursos', curso.id]">{{ curso.titulo }}</a>
+            <a
+              class="enlace"
+              [routerLink]="['/cursos', curso.id]"
+              [attr.lang]="curso.sinTraduccion ? 'es' : null"
+              >{{ curso.titulo }}</a
+            >
           </h3>
-          <p class="descripcion">{{ curso.descripcion }}</p>
+          <p class="descripcion" [attr.lang]="curso.sinTraduccion ? 'es' : null">
+            {{ curso.descripcion }}
+          </p>
           <ul class="at-etiquetas">
             <li>
               {{

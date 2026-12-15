@@ -104,11 +104,17 @@ export function urlCsv(cluster: Cluster | null): string {
 /**
  * Para confirmar la graduación en el clúster real: el trabajo de ese usuario
  * con su nombre, partición y estado (`-D` por si el JobID se repite, V-09).
+ * Las columnas son las de la línea que imprime `apolo-training verificar
+ * graduacion`, para compararlas una a una. Con el ancho por defecto, sacct
+ * corta el nombre en «curso-gra+» (F-09): por eso los anchos.
  */
 export function comandoConfirmar(
   graduacion: Pick<GraduacionAdminApi, 'jobid' | 'username'>,
 ): string {
-  return `sacct -D -j ${graduacion.jobid} -u ${graduacion.username} -o JobID,JobName,Partition,State,Elapsed`;
+  return (
+    `sacct -D -j ${graduacion.jobid} -u ${graduacion.username}` +
+    ' -o JobID,JobName%20,User%20,Partition,State,Elapsed,Cluster%12'
+  );
 }
 
 /** El módulo donde más estudiantes se quedan, con cuántos venían y cuántos pasan. */

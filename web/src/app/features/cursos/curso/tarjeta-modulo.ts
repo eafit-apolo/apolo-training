@@ -23,11 +23,11 @@ import { EstadoModulo } from './estado-modulo';
     <h3>
       @if (!m.abierto) {
         <span class="at-oculto">{{ 'cursos.moduloCorto' | transloco: { n: m.numero } }}</span>
-        {{ m.titulo }}
+        <span [attr.lang]="enEspanol() ? 'es' : null">{{ m.titulo }}</span>
       } @else {
         <a class="enlace" [routerLink]="['/cursos', curso(), m.id]">
           <span class="at-oculto">{{ 'cursos.moduloCorto' | transloco: { n: m.numero } }}</span>
-          {{ m.titulo }}
+          <span [attr.lang]="enEspanol() ? 'es' : null">{{ m.titulo }}</span>
         </a>
       }
     </h3>
@@ -66,5 +66,7 @@ import { EstadoModulo } from './estado-modulo';
 export class TarjetaModulo {
   readonly curso = input.required<string>();
   readonly modulo = input.required<Modulo>();
+  /** El título viene en español aunque la interfaz esté en inglés (F-09). */
+  readonly enEspanol = input(false);
   protected readonly plural = plural;
 }

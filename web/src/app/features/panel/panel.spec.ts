@@ -40,7 +40,7 @@ describe('Panel: cálculos', () => {
 
   it('el sacct para confirmar busca el JobID de ese usuario con -D', () => {
     expect(comandoConfirmar({ jobid: '55120', username: 'ana' })).toBe(
-      'sacct -D -j 55120 -u ana -o JobID,JobName,Partition,State,Elapsed',
+      'sacct -D -j 55120 -u ana -o JobID,JobName%20,User%20,Partition,State,Elapsed,Cluster%12',
     );
   });
 

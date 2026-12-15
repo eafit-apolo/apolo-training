@@ -74,4 +74,9 @@ describe('armarCurso (respuesta de la API → pantallas)', () => {
     const api = { ...cursoDeEjemplo([]), descripcion: null };
     expect(armarCurso(api).descripcion).toBe('');
   });
+
+  it('sinTraduccion sale del fallback de la API (F-09)', () => {
+    expect(armarCurso(cursoDe('ana')).sinTraduccion).toBe(false);
+    expect(armarCurso({ ...cursoDe('ana'), fallback: true }).sinTraduccion).toBe(true);
+  });
 });

@@ -8,6 +8,7 @@ import type { Miga } from '../../../shared/migas';
 import { Migas } from '../../../shared/migas';
 import { PaginaPendiente } from '../../../shared/pagina-pendiente';
 import { plural } from '../../../shared/plural';
+import { SinTraduccion } from '../../../shared/sin-traduccion';
 import { rutaLeccion } from '../datos/armar';
 import { CatalogoService } from '../datos/catalogo';
 import { EstadoModulo } from './estado-modulo';
@@ -26,6 +27,7 @@ import { TarjetaModulo } from './tarjeta-modulo';
     PaginaPendiente,
     EstadoModulo,
     TarjetaModulo,
+    SinTraduccion,
   ],
   templateUrl: './curso.html',
   styleUrl: './curso.scss',

@@ -55,4 +55,9 @@ export interface Curso {
   /** La siguiente lección por hacer (la primera si no ha empezado); `null` si terminó. */
   readonly continuar: Leccion | null;
   readonly empezado: boolean;
+  /**
+   * No hay traducción al idioma pedido (`fallback` de la API): títulos y textos
+   * vienen en español (F-09). Las pantallas lo avisan y los marcan con `lang`.
+   */
+  readonly sinTraduccion: boolean;
 }

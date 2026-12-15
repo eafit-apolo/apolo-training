@@ -91,7 +91,18 @@ la hora de desbloqueo, cuenta dada de baja, sin conexión (VPN), sesión vencida
 **API:** `GET /cursos`, `GET /cursos/{curso}`, `GET /cursos/{curso}/modulos/{modulo}`
 (por slug: `induccion`, `m05`).
 **Estados:** sin empezar (sin barra «Continuar»), curso terminado (la barra
-lleva a Mi progreso), la API no responde («No pudimos cargar el curso»).
+lleva a Mi progreso), la API no responde («No pudimos cargar el curso») y, desde
+la F-09, ningún curso publicado («Todavía no hay cursos publicados.»).
+
+**Contenido sin traducir (F-09).** Hasta que exista `content/en/` (fase 2), con
+la interfaz en inglés el catálogo, la página del curso y la del módulo avisan
+«This course isn't available in English yet…» (el componente
+`at-sin-traduccion`, igual al aviso de la lección y de Mi progreso) y marcan con
+`lang="es"` el título y la descripción del curso, los títulos y el resumen de
+los módulos, las lecciones y la barra de módulos del aula, para que un lector
+de pantalla los lea en español. Sale con el `fallback` de `GET /cursos` y
+`GET /cursos/{curso}`. Las migas todavía no llevan `lang`. Capturas
+`capturas/f09-catalogo-ingles.png` y `capturas/f09-modulo-ingles-celular.png`.
 
 ## 03 Lección
 
