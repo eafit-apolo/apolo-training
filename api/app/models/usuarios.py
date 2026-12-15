@@ -17,7 +17,14 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
-from app.models.valores import CLUSTERS, IDIOMAS, PATRON_USERNAME, ROLES, uno_de
+from app.models.valores import (
+    CLUSTERS,
+    IDIOMAS,
+    MOTIVOS_CIERRE,
+    PATRON_USERNAME,
+    ROLES,
+    uno_de,
+)
 
 
 class Usuario(Base):
@@ -60,6 +67,14 @@ class Sesion(Base):
     """Un refresh token emitido. Solo se guarda su hash."""
 
     __tablename__ = "sesiones"
+    __table_args__ = (
+        CheckConstraint(uno_de("motivo_cierre", MOTIVOS_CIERRE), name="motivo_cierre"),
+        # Un motivo solo con la sesión cerrada. Al revés no: las cerradas antes
+        # de la B-09 no tienen motivo.
+        CheckConstraint(
+            "motivo_cierre IS NULL OR revocada_en IS NOT NULL", name="motivo_con_cierre"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     usuario_id: Mapped[int] = mapped_column(
@@ -73,3 +88,5 @@ class Sesion(Base):
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ultimo_uso_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revocada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Uno de MOTIVOS_CIERRE (B-09); NULL si sigue abierta o se cerró antes.
+    motivo_cierre: Mapped[str | None] = mapped_column(Text)

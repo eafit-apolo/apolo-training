@@ -201,8 +201,17 @@ jobs:
       - name: Comprobar que los modelos y las migraciones coinciden
         run: alembic check
 
-      - name: Correr pytest
-        run: python -m pytest
+      - name: Correr pytest con cobertura
+        # api/.coveragerc sigue los greenlets de SQLAlchemy async (sin eso la
+        # cobertura sale mucho más baja de lo que es) y hace fallar el paso si
+        # la cobertura total baja de 90 % (B-09).
+        run: python -m pytest --cov
+
+      - name: Cobertura en el resumen de la corrida
+        # La tabla queda en la página de la corrida (Summary), también si el
+        # paso anterior falló por la cobertura.
+        if: ${{ !cancelled() && hashFiles('api/.coverage') != '' }}
+        run: python -m coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
 
   content:
     name: content

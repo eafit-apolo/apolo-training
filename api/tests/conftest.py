@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.db import crear_engine, obtener_sesion
+from app.core.limites import limitador
 from app.main import create_app
 from tests.ayuda_servicio import TOKEN
 
@@ -25,6 +26,13 @@ from tests.ayuda_servicio import TOKEN
 URL_SIN_BASE = "postgresql+asyncpg://nadie@localhost:1/nada"
 # Solo para las pruebas (32 caracteres o más, como exige Settings).
 SECRETO_PRUEBAS = "pruebas-" * 4
+
+
+@pytest.fixture(autouse=True)
+def limites_vacios() -> None:
+    """Cada prueba empieza sin intentos contados (B-09): todas entran desde la
+    misma IP de httpx y el límite de 10 logins por minuto es de todo el proceso."""
+    limitador.reset()
 
 
 @pytest.fixture

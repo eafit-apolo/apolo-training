@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.core.auth import SesionActualDep, con_refresh, con_roles, publica
 from app.core.db import SesionDep
+from app.core.limites import LIMITE_LOGIN, limitador
 from app.core.seguridad import (
     CABECERA_CSRF,
     COOKIE_ACCESO,
@@ -28,6 +29,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     summary="Iniciar sesión con usuario y contraseña",
     **publica(),
 )
+@limitador.limit(LIMITE_LOGIN)
 async def iniciar_sesion(
     datos: LoginEntrada, request: Request, response: Response, bd: SesionDep
 ) -> LoginSalida:

@@ -13,4 +13,7 @@ Dockerfile
 README.md
 openapi.yaml
 pytest.ini
+.coveragerc
+.coverage
+.coverage.*
 ruff.toml

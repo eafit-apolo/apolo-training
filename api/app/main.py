@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from app.core.config import Settings, obtener_settings
 from app.core.db import crear_engine, crear_sessionmaker
 from app.core.errores import registrar_manejadores
+from app.core.limites import registrar_limites
 from app.routers import (
     admin,
     auth,
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = crear_sessionmaker(engine)
 
     registrar_manejadores(app)
+    registrar_limites(app)
     app.include_router(salud.router, prefix=PREFIJO)
     app.include_router(auth.router, prefix=PREFIJO)
     app.include_router(perfil.router, prefix=PREFIJO)

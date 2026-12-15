@@ -20,3 +20,7 @@ jsonschema==4.26.0
 # Videos (B-05): lee el formato y la duración de un MP4 subido. Trae FFmpeg
 # dentro del paquete, así que no hace falta instalar ffprobe con apt.
 av==19.0.2
+# Límite de 10 logins por minuto por IP (B-09). limits es el motor de slowapi;
+# va fijada aparte para que una versión nueva no entre sin revisarla.
+slowapi==0.1.10
+limits==5.8.0

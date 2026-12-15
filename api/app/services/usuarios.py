@@ -45,11 +45,13 @@ def _no_existe() -> ErrorApi:
     return ErrorApi(404, "no_encontrado", "No existe ese usuario")
 
 
-async def _cerrar_sesiones(bd: AsyncSession, usuario_id: int) -> None:
+async def _cerrar_sesiones(bd: AsyncSession, usuario_id: int, motivo: str) -> None:
+    """Cierra las sesiones abiertas con su motivo (B-09): un refresh de estas
+    que vuelva a llegar se rechaza sin alarma de reuso."""
     await bd.execute(
         update(Sesion)
         .where(Sesion.usuario_id == usuario_id, Sesion.revocada_en.is_(None))
-        .values(revocada_en=ahora())
+        .values(revocada_en=ahora(), motivo_cierre=motivo)
     )
 
 
@@ -110,7 +112,7 @@ async def cambiar_estado(
     if usuario.activo and not activo:
         usuario.activo = False
         usuario.baja_en = ahora()
-        await _cerrar_sesiones(bd, usuario.id)
+        await _cerrar_sesiones(bd, usuario.id, "baja")
         accion = "baja"
     elif not usuario.activo and activo:
         usuario.activo = True
@@ -306,7 +308,7 @@ async def reiniciar_clave(
     # «No puedo entrar» suele ser una cuenta bloqueada: el reinicio la libera.
     usuario.intentos_fallidos = 0
     usuario.bloqueado_hasta = None
-    await _cerrar_sesiones(bd, usuario.id)
+    await _cerrar_sesiones(bd, usuario.id, "reinicio_clave")
     auditoria.registrar(
         bd, "reinicio_clave", actor_id=admin.id, objetivo=username, ip=ip
     )

@@ -128,13 +128,13 @@ services:
     environment:
       API_DATABASE_URL: postgresql+asyncpg://apolo:apolo@db:5432/apolo_training_test
     # Migraciones de ida, de vuelta y de ida otra vez (DoD de la B-02), y luego
-    # alembic check y pytest, como el job `api` del CI.
+    # alembic check y pytest con la cobertura (B-09), como el job `api` del CI.
     command:
       - sh
       - -c
       - >-
         alembic upgrade head && alembic downgrade base && alembic upgrade head
-        && alembic check && python -m pytest
+        && alembic check && python -m pytest --cov
     depends_on:
       db:
         condition: service_healthy
