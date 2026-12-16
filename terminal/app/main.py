@@ -16,6 +16,7 @@ from fastapi import FastAPI, WebSocket, status
 from app import mensajes
 from app.api import SesionInvalida, validar_sesion
 from app.config import Settings
+from app.intentos import LimiteIntentos
 from app.mensajes import Motivo
 from app.sesion import Conectar, Registro, Sesion
 from app.ssh import conectar_ssh
@@ -39,7 +40,11 @@ def create_app(
     # Un solo cliente para toda la vida de la app: reutiliza las conexiones a la API.
     cliente_api = httpx.AsyncClient(base_url=settings.api_url, timeout=5)
     validar = validar or partial(validar_sesion, cliente_api)
-    conectar = conectar or partial(conectar_ssh, settings)
+    # Como el registro: en memoria, compartido por todas las sesiones.
+    limite = LimiteIntentos(
+        settings.intentos_maximos, settings.intentos_ventana, settings.intentos_bloqueo
+    )
+    conectar = conectar or partial(conectar_ssh, settings, limite=limite)
     registro = Registro()
 
     @asynccontextmanager

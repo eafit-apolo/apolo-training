@@ -185,6 +185,10 @@ Lo que decidió la implementación (T-05, ver [`terminal/`](../../terminal/READM
 - La inactividad cuenta solo lo que el usuario escribe: un comando largo sin
   teclear nada también se cierra a los 15 minutos.
 - La sesión de la plataforma se valida solo al conectar.
+- Claves erradas (T-07): 5 en 10 minutos bloquean la terminal de ese usuario
+  15 minutos, sumando todas sus conexiones. La terminal muestra el aviso y
+  cierra con `ssh_rechazado`. La regla es la de fail2ban en la 116, que no
+  puede bloquear la IP de la 117 porque por ella entran todos.
 
 Lo que decidió la app (T-06, ver `web/src/app/features/terminal/`):
 

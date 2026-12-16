@@ -3,8 +3,10 @@
 import logging
 
 import asyncssh
+import pytest
 
 from app.config import Settings
+from app.intentos import LimiteIntentos
 from app.ssh import conectar_ssh
 from tests.conftest import CABECERAS, CLAVE, CONECTADO, RUTA, SSHFalso, cerrado
 
@@ -71,7 +73,8 @@ async def test_ssh_va_siempre_a_la_vm_de_practica(monkeypatch):
     monkeypatch.setattr(asyncssh, "create_connection", create_connection)
     settings = Settings(ssh_host="vm-practica.test", known_hosts="/kh")
 
-    assert await conectar_ssh(settings, "ana", terminal=None) == "conexion"
+    limite = LimiteIntentos()
+    assert await conectar_ssh(settings, "ana", None, limite=limite) == "conexion"
     assert llamada["host"] == "vm-practica.test"
     assert llamada["port"] == 22
     assert llamada["username"] == "ana"
@@ -83,3 +86,25 @@ async def test_ssh_va_siempre_a_la_vm_de_practica(monkeypatch):
     # conexión se cortaba mientras el usuario escribía. Solo login_timeout.
     assert "connect_timeout" not in llamada
     assert llamada["login_timeout"] == 120
+
+
+async def test_usuario_bloqueado_no_abre_ssh(monkeypatch):
+    """Con el usuario bloqueado ni siquiera se conecta a la VM (T-07)."""
+
+    async def create_connection(*_args, **_opciones):
+        raise AssertionError("no debía conectarse")
+
+    class Terminal:
+        mostrado = ""
+
+        async def mostrar(self, texto):
+            self.mostrado += texto
+
+    monkeypatch.setattr(asyncssh, "create_connection", create_connection)
+    limite = LimiteIntentos()
+    for _ in range(5):
+        limite.fallo("ana")
+    terminal = Terminal()
+    with pytest.raises(asyncssh.PermissionDenied):
+        await conectar_ssh(Settings(), "ana", terminal, limite=limite)
+    assert "espera 15 min" in terminal.mostrado
