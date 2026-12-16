@@ -25,6 +25,9 @@ Terminal real».
    marcos binarios. `tamano` cambia el tamaño de la PTY.
 7. Cierra a los 15 minutos sin escribir (`inactividad`) o a las 2 horas
    (`tiempo_maximo`). Registra inicio y fin, nunca el contenido.
+8. Cuenta las claves erradas por usuario (T-07): 5 en 10 minutos bloquean su
+   terminal 15 minutos, aunque reabra la pestaña. Muestra el aviso en los dos
+   idiomas y cierra con `ssh_rechazado`. Ver «Límite de claves erradas».
 
 | Archivo           | Qué hace                                                        |
 | ----------------- | --------------------------------------------------------------- |
@@ -32,20 +35,52 @@ Terminal real».
 | `app/sesion.py`   | El puente WebSocket ↔ SSH, los tiempos y una sesión por usuario |
 | `app/ssh.py`      | La conexión SSH y las preguntas keyboard-interactive            |
 | `app/api.py`      | `GET /api/me` con la cookie del usuario                         |
+| `app/intentos.py` | Límite de claves erradas por usuario                            |
 | `app/mensajes.py` | Los mensajes del WebSocket                                      |
 | `app/config.py`   | Variables `TERMINAL_*`                                          |
 
 ## Variables
 
-| Variable               | Por defecto                           |
-| ---------------------- | ------------------------------------- |
-| `TERMINAL_ORIGEN`      | `https://training.apolo.eafit.edu.co` |
-| `TERMINAL_API_URL`     | `http://api:8000`                     |
-| `TERMINAL_SSH_HOST`    | `apolo-training.apolo.eafit.edu.co`   |
-| `TERMINAL_SSH_PUERTO`  | `22`                                  |
-| `TERMINAL_KNOWN_HOSTS` | `/run/terminal/known_hosts`           |
-| `TERMINAL_INACTIVIDAD` | `900` (segundos)                      |
-| `TERMINAL_MAXIMO`      | `7200` (segundos)                     |
+| Variable                    | Por defecto                           |
+| --------------------------- | ------------------------------------- |
+| `TERMINAL_ORIGEN`           | `https://training.apolo.eafit.edu.co` |
+| `TERMINAL_API_URL`          | `http://api:8000`                     |
+| `TERMINAL_SSH_HOST`         | `apolo-training.apolo.eafit.edu.co`   |
+| `TERMINAL_SSH_PUERTO`       | `22`                                  |
+| `TERMINAL_KNOWN_HOSTS`      | `/run/terminal/known_hosts`           |
+| `TERMINAL_INACTIVIDAD`      | `900` (segundos)                      |
+| `TERMINAL_MAXIMO`           | `7200` (segundos)                     |
+| `TERMINAL_INTENTOS_MAXIMOS` | `5` (claves erradas)                  |
+| `TERMINAL_INTENTOS_VENTANA` | `600` (segundos)                      |
+| `TERMINAL_INTENTOS_BLOQUEO` | `900` (segundos)                      |
+
+## Límite de claves erradas
+
+Todas las terminales entran a la VM de práctica desde la IP de la 117, que está
+en la lista blanca de fail2ban de la 116 (I-09): bloquearla cortaría la
+terminal a todos. Sin un límite propio, sshd deja probar 6 claves por conexión
+(`MaxAuthTries`) y bastaba reabrir la terminal para tener otras 6 (lo encontró
+la T-07). `app/intentos.py` lleva la cuenta por usuario con la regla de
+fail2ban y del login de la plataforma: 5 claves erradas en 10 minutos, 15
+minutos de bloqueo; al bloquear, el contador vuelve a cero, y entrar lo borra.
+
+Cómo sabe que una clave fue errada: asyncssh llama a `kbdint_auth_requested`
+al empezar cada intento, así que si el anterior mandó respuestas, falló; y si
+sshd corta tras la última (`MaxAuthTries`), cuenta en `connection_lost`.
+Cerrar la pestaña con «Password:» en pantalla no cuenta, y el cambio de clave
+del primer ingreso (varias preguntas en el mismo intento) es un solo intento.
+Con el usuario bloqueado, el gateway no abre la conexión SSH.
+
+Vive en memoria, como el registro de sesiones: un reinicio del contenedor
+borra los contadores y los bloqueos. En el log queda
+`bloqueo usuario=… claves_erradas=5`.
+
+## Prueba de carga y seguridad (T-07)
+
+`pruebas/prueba_terminal.py` hace lo mismo que el navegador (login, WebSocket
+con Origin y cookie, la clave en la terminal) desde el equipo del
+administrador, con la VPN. Cómo se usa y los resultados:
+[`docs/pruebas/terminal.md`](../docs/pruebas/terminal.md).
 
 ## Un solo proceso
 
