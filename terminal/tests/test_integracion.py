@@ -16,10 +16,21 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from tests.conftest import CABECERAS, CLAVE, CONECTADO, ORIGEN, RUTA, validar_falso
+from tests.conftest import (
+    CABECERAS,
+    CLAVE,
+    CONECTADO,
+    ORIGEN,
+    RUTA,
+    cerrado,
+    validar_falso,
+)
 
 
 class _ServidorConClave(asyncssh.SSHServer):
+    # Muy alto por defecto: las pruebas del límite del gateway no lo alcanzan.
+    max_auth_tries = 100
+
     def __init__(self, banner: str = "") -> None:
         # Como Banner en sshd_config: el aviso que llega antes de la clave.
         self._banner = banner
@@ -40,7 +51,15 @@ class _ServidorConClave(asyncssh.SSHServer):
         return "", "", "", [("Password: ", False)]
 
     def validate_kbdint_response(self, username, responses):
-        return username == "ana" and responses == [CLAVE]
+        if username == "ana" and responses == [CLAVE]:
+            return True
+        self._fallos = getattr(self, "_fallos", 0) + 1
+        if self._fallos >= self.max_auth_tries:
+            # Como OpenSSH tras MaxAuthTries: un error de protocolo.
+            self._conexion.disconnect(
+                asyncssh.DISC_PROTOCOL_ERROR, "Too many authentication failures"
+            )
+        return False
 
 
 async def _shell(proceso: asyncssh.SSHServerProcess) -> None:
@@ -180,3 +199,83 @@ def test_llave_del_servidor_distinta(servidor_ssh, tmp_path):
             "estado": "cerrado",
             "motivo": "error",
         }
+
+
+# T-07: límite de claves erradas por usuario, con el sshd de prueba (que,
+# a diferencia del real, vuelve a preguntar sin límite).
+
+
+def _errar(ws, veces: int) -> None:
+    for _ in range(veces):
+        assert ws.receive_bytes() == b"Password: "
+        ws.send_json({"tipo": "entrada", "datos": "otra\r"})
+        assert ws.receive_bytes() == b"\r\n"
+
+
+def test_cinco_claves_erradas_bloquean_la_terminal(servidor_ssh):
+    puerto, known_hosts = servidor_ssh
+    cliente = _cliente(puerto, known_hosts)
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        _errar(ws, 5)
+        assert b"Demasiadas claves erradas: espera 15 min" in ws.receive_bytes()
+        assert ws.receive_json() == cerrado("ssh_rechazado")
+    # Reabrir la terminal no da otras tantas: ni siquiera pregunta.
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        assert b"Demasiadas claves erradas" in ws.receive_bytes()
+        assert ws.receive_json() == cerrado("ssh_rechazado")
+
+
+def test_los_fallos_se_suman_entre_conexiones(servidor_ssh):
+    puerto, known_hosts = servidor_ssh
+    cliente = _cliente(puerto, known_hosts)
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        _errar(ws, 3)
+        assert ws.receive_bytes() == b"Password: "
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        _errar(ws, 2)
+        assert b"Demasiadas claves erradas" in ws.receive_bytes()
+        assert ws.receive_json() == cerrado("ssh_rechazado")
+
+
+def test_cerrar_la_pestana_en_la_pregunta_no_cuenta(servidor_ssh):
+    puerto, known_hosts = servidor_ssh
+    cliente = _cliente(puerto, known_hosts)
+    for _ in range(6):
+        with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+            assert ws.receive_bytes() == b"Password: "
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        assert ws.receive_bytes() == b"Password: "
+        ws.send_json({"tipo": "entrada", "datos": f"{CLAVE}\r"})
+        assert ws.receive_bytes() == b"\r\n"
+        assert ws.receive_json() == CONECTADO
+
+
+def test_entrar_borra_los_fallos_anteriores(servidor_ssh):
+    puerto, known_hosts = servidor_ssh
+    cliente = _cliente(puerto, known_hosts)
+    for _ in range(2):
+        with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+            _errar(ws, 4)
+            assert ws.receive_bytes() == b"Password: "
+            ws.send_json({"tipo": "entrada", "datos": f"{CLAVE}\r"})
+            assert ws.receive_bytes() == b"\r\n"
+            assert ws.receive_json() == CONECTADO
+
+
+def test_el_corte_de_sshd_por_claves_es_ssh_rechazado(servidor_ssh, monkeypatch):
+    # En la 116, OpenSSH corta a la 6.ª clave con «Too many authentication
+    # failures» (error de protocolo). Con un límite del gateway más alto que
+    # MaxAuthTries, el usuario debe ver ssh_rechazado y no error.
+    monkeypatch.setattr(_ServidorConClave, "max_auth_tries", 3)
+    puerto, known_hosts = servidor_ssh
+    settings = Settings(
+        origen=ORIGEN,
+        ssh_host="127.0.0.1",
+        ssh_puerto=puerto,
+        known_hosts=str(known_hosts),
+        intentos_maximos=10,
+    )
+    cliente = TestClient(create_app(settings, validar=validar_falso))
+    with cliente.websocket_connect(RUTA, headers=CABECERAS) as ws:
+        _errar(ws, 3)
+        assert ws.receive_json() == cerrado("ssh_rechazado")

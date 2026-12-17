@@ -32,6 +32,10 @@ ignore = [
   "S105", # contraseñas de prueba
   "S106",
 ]
+"pruebas/**" = [
+  "T20",  # herramienta de línea de órdenes: su salida es el informe
+  "S311", # random para las pausas entre comandos, no para criptografía
+]
 
 [lint.isort]
 known-first-party = ["app", "tests"]
